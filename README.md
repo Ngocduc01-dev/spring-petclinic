@@ -179,3 +179,20 @@ For additional details, please refer to the blog post [Hello DCO, Goodbye CLA: S
 ## License
 
 The Spring PetClinic sample application is released under version 2.0 of the [Apache License](https://www.apache.org/licenses/LICENSE-2.0).
+
+## Hướng dẫn dựng môi trường và chạy đo kiểm (Phase 2)
+- **Commit cố định:** `500158f732419217507c7656904b8e6aa1bcc0d6`
+- **Giới hạn tài nguyên:** `petclinic` (1.0 vCPU / 1 GiB RAM), `k6` (1.0 vCPU / 512 MiB RAM)
+
+```bash
+# 1. Build image ứng dụng
+docker compose build petclinic
+
+# 2. Khởi chạy ứng dụng và đợi trạng thái healthy
+docker compose up -d --wait petclinic
+
+# 3. Chạy kịch bản đo nền k6 (30s warm-up + 60s measure)
+docker compose run --rm k6 run --summary-export=/runs/baseline.json /scripts/baseline.js
+
+# 4. Dừng container và thu hồi tài nguyên
+docker compose down
