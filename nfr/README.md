@@ -23,7 +23,7 @@ Phần Phase 2 của Đức ở gốc repo (`docker/`, `tools/baseline.js`, `run
 
 ## Chạy lại
 
-Cần Docker Desktop, Node 18+, Git Bash (Windows). Chạy trong thư mục `nfr/`:
+Cần Docker Desktop, Node 18+, Git Bash (Windows). Máy chuẩn chung của nhóm: 12 luồng CPU, 16 GB RAM. Chạy trong thư mục `nfr/`:
 
 ```bash
 docker compose build petclinic                         # build image từ gốc repo, khoảng 5 phút lần đầu
