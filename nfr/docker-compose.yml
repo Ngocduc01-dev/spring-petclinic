@@ -30,3 +30,18 @@ services:
     depends_on:
       petclinic:
         condition: service_healthy
+
+  # công cụ đối chứng, cùng giới hạn với k6
+  vegeta:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.vegeta
+    image: vegeta:12.13.0
+    profiles: ["tools"]
+    cpus: "1.0"
+    mem_limit: 512m
+    volumes:
+      - ./runs:/runs
+    depends_on:
+      petclinic:
+        condition: service_healthy

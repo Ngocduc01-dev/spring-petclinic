@@ -69,7 +69,7 @@ Quy tắc áp dụng thang:
 |---|---|
 | Scale | p95 thời gian phản hồi (ms) của loại [T1 / T2 / T3] ở tải [55 / 110 yêu cầu/giây] theo OP-1 |
 | Meter | k6 1.5.0, `constant-arrival-rate`. Làm nóng 60 s, đo 300 s mỗi mức tải. Khởi động lại container giữa các lần. Đo 3 lần, lấy trung vị. Bỏ lần đo nếu CPU k6 > 80 % |
-| Qualifier | PetClinic 1 vCPU / 1 GiB; k6 1 vCPU / 512 MiB; mạng nội bộ Docker (< 1 ms); máy chuẩn chung 12 luồng / 16 GB RAM; dữ liệu `data.sql`; lịch khám rải đều cho 13 thú, ngày = hôm nay + 7 |
+| Qualifier | PetClinic 1 vCPU / 1 GiB; k6 1 vCPU / 512 MiB; mạng nội bộ Docker (< 1 ms); máy chuẩn của nhóm 4 luồng / 8 GB RAM (số đo trong bài lấy trên i5-12500H, container vẫn giới hạn như trên); dữ liệu `data.sql`; lịch khám rải đều cho 13 thú, ngày = hôm nay + 7 |
 | Past | 1 người dùng (kịch bản Phase 2): p95 5,46 ms, đo 3 lần. Kiểm thử chuẩn 20 yêu cầu/giây theo OP-1: sẽ đo trên máy chuẩn |
 | Quy ra người dùng | 55 và 110 yêu cầu/giây ≈ 275 và 550 người dùng cùng lúc (giả định nghỉ 5 s) |
 | Rủi ro | Trang chủ nuôi chậm dần khi lịch khám tăng (Phase 3: +11,5 ms cho mỗi 1000 lịch khám; ở tải đỉnh, 5 phút thêm khoảng 1 900 lịch khám rải cho 13 thú, ảnh hưởng vài ms). Container bị hãm CPU khi gần bão hòa |

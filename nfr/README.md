@@ -23,7 +23,7 @@ Phần Phase 2 của Đức ở gốc repo (`docker/`, `tools/baseline.js`, `run
 
 ## Chạy lại
 
-Cần Docker Desktop, Node 18+, Git Bash (Windows). Máy chuẩn chung của nhóm: 12 luồng CPU, 16 GB RAM. Chạy trong thư mục `nfr/`:
+Cần Docker Desktop, Node 18+, Git Bash (Windows). Máy chuẩn của nhóm: 4 luồng CPU, 8 GB RAM. Chạy trong thư mục `nfr/`:
 
 ```bash
 docker compose build petclinic                         # build image từ gốc repo, khoảng 5 phút lần đầu
@@ -35,6 +35,8 @@ node tools/context.mjs                                 # Phase 3: đọc code + 
 node tools/ops.mjs                                     # Phase 3: chi phí từng thao tác, dữ liệu phình -> runs/ops/
 node tools/context.mjs && node tools/operations.mjs    # ghép số đo vào ngữ cảnh, sinh operations/
 ```
+
+Đo theo spec v1.3 (k6 theo OP-1, đối chứng Vegeta, chấm 5 mức): xem `HUONG_DAN_DO.md`.
 
 `tools/nfr.mjs` là bản nháp pipeline cho Phase 4–5 (gọi LLM, chạy kịch bản, chấm), chưa dùng.
 
