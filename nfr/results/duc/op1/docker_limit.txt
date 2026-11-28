@@ -1,0 +1,9 @@
+== Cau hinh nhom (Phase 2 muc 5.4): may ao Docker 4 CPU / 8 GB, host khong gioi han
+== docker
+CPUs: 4  RAM: 8330461184
+== wslconfig
+[wsl2]
+memory=8GB
+processors=4
+== commit bo kich ban
+b5b54e7a614f6c0de258978eb201515284f72a28
