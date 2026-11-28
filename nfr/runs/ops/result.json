@@ -1,0 +1,480 @@
+{
+ "cost": {
+  "WelcomeController.welcome": {
+   "med": 3.5080525,
+   "p95": 5.146135499999998,
+   "name": "GET /"
+  },
+  "OwnerController.processFindForm": {
+   "med": 9.7058985,
+   "p95": 14.489264099999998,
+   "name": "GET /owners?lastName="
+  },
+  "OwnerController.showOwner": {
+   "med": 4.158449,
+   "p95": 5.4017232,
+   "name": "GET /owners/1"
+  },
+  "OwnerController.initUpdateOwnerForm": {
+   "med": 3.9231235,
+   "p95": 5.019243499999999,
+   "name": "GET /owners/1/edit"
+  },
+  "OwnerController.processUpdateOwnerForm": {
+   "med": 6.0237075,
+   "p95": 16.735431349999963,
+   "name": "POST /owners/1/edit"
+  },
+  "PetController.initUpdateForm": {
+   "med": 5.3084475,
+   "p95": 13.365570499999972,
+   "name": "GET /owners/1/pets/1/edit"
+  },
+  "PetController.processUpdateForm": {
+   "med": 5.6039045000000005,
+   "p95": 8.82067105,
+   "name": "POST /owners/1/pets/1/edit"
+  },
+  "VisitController.initNewVisitForm": {
+   "med": 4.403782,
+   "p95": 6.324741699999997,
+   "name": "GET /owners/1/pets/1/visits/new"
+  },
+  "VisitController.processNewVisitForm": {
+   "med": 5.4050305000000005,
+   "p95": 7.5389769499999995,
+   "name": "POST /owners/1/pets/1/visits/new"
+  },
+  "PetController.initCreationForm": {
+   "med": 4.6947565,
+   "p95": 8.10912615,
+   "name": "GET /owners/1/pets/new"
+  },
+  "PetController.processCreationForm": {
+   "med": 6.3756425,
+   "p95": 9.472889749999995,
+   "name": "POST /owners/1/pets/new"
+  },
+  "OwnerController.initFindForm": {
+   "med": 3.288987,
+   "p95": 4.869834599999998,
+   "name": "GET /owners/find"
+  },
+  "OwnerController.initCreationForm": {
+   "med": 3.224548,
+   "p95": 4.483731249999999,
+   "name": "GET /owners/new"
+  },
+  "OwnerController.processCreationForm": {
+   "med": 3.4231035,
+   "p95": 4.979817299999999,
+   "name": "POST /owners/new"
+  },
+  "VetController.showResourcesVetList": {
+   "med": 1.7861905,
+   "p95": 2.1669033,
+   "name": "GET /vets"
+  },
+  "VetController.showVetList": {
+   "med": 4.1065475,
+   "p95": 5.876982249999999,
+   "name": "GET /vets.html"
+  }
+ },
+ "ops": [
+  {
+   "name": "GET /",
+   "handler": "WelcomeController.welcome",
+   "expect": 200,
+   "p(95)": 5.146135499999998,
+   "max": 7.087701,
+   "count": 50,
+   "avg": 3.6686874199999995,
+   "med": 3.5080525,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners?lastName=",
+   "handler": "OwnerController.processFindForm",
+   "expect": 200,
+   "avg": 10.26785702,
+   "med": 9.7058985,
+   "p(95)": 14.489264099999998,
+   "max": 18.094313,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners?lastName=Davis",
+   "handler": "OwnerController.processFindForm",
+   "expect": 200,
+   "count": 50,
+   "avg": 4.86017512,
+   "med": 4.7919085,
+   "p(95)": 6.8066965999999995,
+   "max": 7.72905,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners?lastName=Franklin",
+   "handler": "OwnerController.processFindForm",
+   "expect": 302,
+   "max": 4.962624,
+   "count": 50,
+   "avg": 2.454357720000001,
+   "med": 2.3784710000000002,
+   "p(95)": 3.04019585,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/1",
+   "handler": "OwnerController.showOwner",
+   "expect": 200,
+   "avg": 4.277244979999999,
+   "med": 4.158449,
+   "p(95)": 5.4017232,
+   "max": 6.9865,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/1/edit",
+   "handler": "OwnerController.initUpdateOwnerForm",
+   "expect": 200,
+   "p(95)": 5.019243499999999,
+   "max": 6.435775,
+   "count": 50,
+   "avg": 3.9720884000000005,
+   "med": 3.9231235,
+   "ok": 1
+  },
+  {
+   "name": "POST /owners/1/edit",
+   "handler": "OwnerController.processUpdateOwnerForm",
+   "expect": 302,
+   "p(95)": 16.735431349999963,
+   "max": 40.515325,
+   "count": 50,
+   "avg": 7.785119980000002,
+   "med": 6.0237075,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/1/pets/1/edit",
+   "handler": "PetController.initUpdateForm",
+   "expect": 200,
+   "count": 50,
+   "avg": 6.74003618,
+   "med": 5.3084475,
+   "p(95)": 13.365570499999972,
+   "max": 34.935158,
+   "ok": 1
+  },
+  {
+   "name": "POST /owners/1/pets/1/edit",
+   "handler": "PetController.processUpdateForm",
+   "expect": 302,
+   "avg": 6.001347020000001,
+   "med": 5.6039045000000005,
+   "p(95)": 8.82067105,
+   "max": 13.248638,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/1/pets/1/visits/new",
+   "handler": "VisitController.initNewVisitForm",
+   "expect": 200,
+   "p(95)": 6.324741699999997,
+   "max": 11.667453,
+   "count": 50,
+   "avg": 4.634959840000001,
+   "med": 4.403782,
+   "ok": 1
+  },
+  {
+   "name": "POST /owners/1/pets/1/visits/new",
+   "handler": "VisitController.processNewVisitForm",
+   "expect": 302,
+   "avg": 5.703726839999999,
+   "med": 5.4050305000000005,
+   "p(95)": 7.5389769499999995,
+   "max": 12.039581,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/1/pets/new",
+   "handler": "PetController.initCreationForm",
+   "expect": 200,
+   "avg": 5.144703059999999,
+   "med": 4.6947565,
+   "p(95)": 8.10912615,
+   "max": 10.096109,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "POST /owners/1/pets/new",
+   "handler": "PetController.processCreationForm",
+   "expect": 302,
+   "max": 15.326642,
+   "count": 50,
+   "avg": 6.72192588,
+   "med": 6.3756425,
+   "p(95)": 9.472889749999995,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/find",
+   "handler": "OwnerController.initFindForm",
+   "expect": 200,
+   "avg": 3.46661354,
+   "med": 3.288987,
+   "p(95)": 4.869834599999998,
+   "max": 6.116624,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /owners/new",
+   "handler": "OwnerController.initCreationForm",
+   "expect": 200,
+   "p(95)": 4.483731249999999,
+   "max": 7.927659,
+   "count": 50,
+   "avg": 3.409800999999999,
+   "med": 3.224548,
+   "ok": 1
+  },
+  {
+   "name": "POST /owners/new",
+   "handler": "OwnerController.processCreationForm",
+   "expect": 302,
+   "max": 5.674575,
+   "count": 50,
+   "avg": 3.5844908600000007,
+   "med": 3.4231035,
+   "p(95)": 4.979817299999999,
+   "ok": 1
+  },
+  {
+   "name": "GET /vets",
+   "handler": "VetController.showResourcesVetList",
+   "expect": 200,
+   "avg": 1.7620362000000003,
+   "med": 1.7861905,
+   "p(95)": 2.1669033,
+   "max": 2.437876,
+   "count": 50,
+   "ok": 1
+  },
+  {
+   "name": "GET /vets.html",
+   "handler": "VetController.showVetList",
+   "expect": 200,
+   "avg": 4.2667059599999995,
+   "med": 4.1065475,
+   "p(95)": 5.876982249999999,
+   "max": 9.612809,
+   "count": 50,
+   "ok": 1
+  }
+ ],
+ "throttle": {
+  "periods": 1888,
+  "throttled": 868,
+  "sec": 74.345551
+ },
+ "growth": {
+  "pet": 7,
+  "owner": 6,
+  "post": {
+   "method": "POST",
+   "url": "/owners/6/pets/7/visits/new",
+   "form": {
+    "date": "{date}",
+    "description": "kham dinh ky"
+   }
+  },
+  "probe": [
+   "/owners/6",
+   "/owners/6/pets/7/visits/new",
+   "/owners?lastName=Coleman",
+   "/owners/2"
+  ],
+  "control": "/owners/2",
+  "levels": [
+   0,
+   250,
+   500,
+   1000,
+   2000
+  ],
+  "samples": 40,
+  "rows": [
+   {
+    "level": 0,
+    "/owners/6": {
+     "avg": 4.826115725000001,
+     "med": 4.7349685,
+     "p(95)": 6.4172336499999965,
+     "max": 7.53942,
+     "count": 40
+    },
+    "/owners/6/pets/7/visits/new": {
+     "avg": 4.8503425,
+     "med": 4.711337,
+     "p(95)": 6.168296449999999,
+     "max": 9.729312,
+     "count": 40
+    },
+    "/owners?lastName=Coleman": {
+     "p(95)": 3.26871995,
+     "max": 3.4177,
+     "count": 40,
+     "avg": 2.5086427749999993,
+     "med": 2.445128
+    },
+    "/owners/2": {
+     "avg": 5.310026025,
+     "med": 4.616077499999999,
+     "p(95)": 10.009598849999993,
+     "max": 12.43517,
+     "count": 40
+    }
+   },
+   {
+    "level": 250,
+    "/owners/6": {
+     "p(95)": 13.933670749999996,
+     "max": 15.94733,
+     "count": 40,
+     "avg": 8.2660814,
+     "med": 7.6143564999999995
+    },
+    "/owners/6/pets/7/visits/new": {
+     "avg": 7.825690149999998,
+     "med": 6.936323,
+     "p(95)": 10.989506199999989,
+     "max": 19.54528,
+     "count": 40
+    },
+    "/owners?lastName=Coleman": {
+     "avg": 2.9037378749999996,
+     "med": 2.8322745,
+     "p(95)": 3.7527803499999997,
+     "max": 6.156986,
+     "count": 40
+    },
+    "/owners/2": {
+     "avg": 4.541077349999999,
+     "med": 4.365477,
+     "p(95)": 6.10494035,
+     "max": 11.706478,
+     "count": 40
+    }
+   },
+   {
+    "level": 500,
+    "/owners/6": {
+     "med": 11.97122,
+     "p(95)": 19.217464249999995,
+     "max": 22.283786,
+     "count": 40,
+     "avg": 12.971469475000001
+    },
+    "/owners/6/pets/7/visits/new": {
+     "avg": 11.271812200000001,
+     "med": 10.605259,
+     "p(95)": 16.654304599999996,
+     "max": 21.960011,
+     "count": 40
+    },
+    "/owners?lastName=Coleman": {
+     "avg": 3.479804425,
+     "med": 3.34134,
+     "p(95)": 4.598778849999997,
+     "max": 7.20061,
+     "count": 40
+    },
+    "/owners/2": {
+     "avg": 4.895090425,
+     "med": 4.706562,
+     "p(95)": 6.650155699999997,
+     "max": 8.32414,
+     "count": 40
+    }
+   },
+   {
+    "level": 1000,
+    "/owners/6": {
+     "max": 56.527935,
+     "count": 40,
+     "avg": 18.620376224999994,
+     "med": 17.4860365,
+     "p(95)": 24.29131814999998
+    },
+    "/owners/6/pets/7/visits/new": {
+     "max": 47.966093,
+     "count": 40,
+     "avg": 18.5947057,
+     "med": 17.539192999999997,
+     "p(95)": 25.829625899999947
+    },
+    "/owners?lastName=Coleman": {
+     "avg": 3.3812604500000005,
+     "med": 3.303658,
+     "p(95)": 4.2575750999999995,
+     "max": 5.621097,
+     "count": 40
+    },
+    "/owners/2": {
+     "med": 4.199012,
+     "p(95)": 5.613885849999999,
+     "max": 7.227275,
+     "count": 40,
+     "avg": 4.343208349999999
+    }
+   },
+   {
+    "level": 2000,
+    "/owners/6": {
+     "max": 90.570058,
+     "count": 40,
+     "avg": 30.498747124999994,
+     "med": 27.870797500000002,
+     "p(95)": 38.95025614999995
+    },
+    "/owners/6/pets/7/visits/new": {
+     "avg": 28.764077774999993,
+     "med": 27.438252,
+     "p(95)": 38.86261164999999,
+     "max": 41.635278,
+     "count": 40
+    },
+    "/owners?lastName=Coleman": {
+     "max": 6.802213,
+     "count": 40,
+     "avg": 4.314950200000001,
+     "med": 4.157442,
+     "p(95)": 6.47328755
+    },
+    "/owners/2": {
+     "avg": 3.772513525000001,
+     "med": 3.696606,
+     "p(95)": 4.659833599999997,
+     "max": 6.266358,
+     "count": 40
+    }
+   }
+  ],
+  "postOk": 1,
+  "slopeMsPer1000": {
+   "/owners/6": 11.54351855,
+   "/owners/6/pets/7/visits/new": 11.611853699999998,
+   "/owners?lastName=Coleman": 0.7749595000000001,
+   "/owners/2": -0.46037064999999944
+  }
+ }
+}

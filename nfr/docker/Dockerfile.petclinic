@@ -1,0 +1,16 @@
+# Spring PetClinic, commit 500158f732419217507c7656904b8e6aa1bcc0d6 – cấu hình chung của nhóm (tab "Phase 2 (tổng hợp)", mục 8).
+# Bối cảnh build: thư mục sut-src (git clone + checkout đúng commit, xem README).
+FROM eclipse-temurin:17-jdk AS build
+WORKDIR /src
+COPY . .
+# mvnw có thể mang ký tự xuống dòng CRLF khi clone trên Windows
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
+RUN ./mvnw -q -B -DskipTests -Dcheckstyle.skip package
+
+FROM eclipse-temurin:17-jre
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /src/target/*.jar app.jar
+EXPOSE 8080
+# heap tối đa 60% RAM của container (1 GiB -> khoảng 600 MiB)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=60", "-jar", "app.jar"]
