@@ -62,7 +62,7 @@ Từ bảng trên, nhóm chốt làm mảng **hiệu năng chịu tải**, vừa
 
 ### 5.2. Chọn các bài kiểm thử phù hợp
 
-Đọc giáo trình Kiểm thử phần mềm (mục 10.3.2.2), nhóm thấy kiểm thử hiệu năng được chia thành 6 dạng tùy theo mức tải và thời lượng chạy. Nhóm chọn 4 bài đo bám sát hai yêu cầu đã đặt và bỏ 2 bài không phù hợp với đặc thù đồ án:
+Đọc giáo trình Kiểm thử phần mềm (mục 10.3.2.2) [1], nhóm thấy kiểm thử hiệu năng được chia thành 6 dạng tùy theo mức tải và thời lượng chạy. Nhóm chọn 4 bài đo bám sát hai yêu cầu đã đặt và bỏ 2 bài không phù hợp với đặc thù đồ án:
 
 | Loại kiểm thử         | Nội dung chính                                           | Nhóm có làm không                              | Mục đích                                                                         |
 | :-------------------- | :------------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------------------------------------- |
@@ -77,7 +77,7 @@ Từ bảng trên, nhóm chốt làm mảng **hiệu năng chịu tải**, vừa
 
 Nhóm khảo sát 17 công cụ đo tải phổ biến. Lúc đầu nhóm định dùng **JMeter** (vì ngay trong repo PetClinic có sẵn kịch bản `.jmx`) hoặc **Locust**. Tuy nhiên, khi đọc bài viết *"How NOT to Measure Latency"* của G. Tene và tài liệu của k6 về hiệu ứng **coordinated omission**, nhóm phát hiện hai công cụ này mặc định gửi theo kiểu *"đợi server trả lời xong mới gửi tiếp"*. Cách chạy này có một bẫy lớn: khi ứng dụng bắt đầu chậm đi, công cụ tự động giảm tốc độ gửi theo, làm số đo thu được trông nhanh hơn thực tế rất nhiều.
 
-Để tránh sai lệch đó, nhóm chuyển sang **k6** (làm công cụ chính) và **Vegeta** (chạy đối chứng), vì cả hai giữ đúng tốc độ gửi đã đặt bất chấp ứng dụng phản hồi nhanh hay chậm:
+Để tránh sai lệch đó, nhóm chuyển sang **k6** (làm công cụ chính) và **Vegeta** (chạy đối chứng) [11], vì cả hai giữ đúng tốc độ gửi đã đặt bất chấp ứng dụng phản hồi nhanh hay chậm:
 
 | Công cụ     | Viết kịch bản              | Tự chấm ngưỡng      | Kết luận                                                                     |
 | :---------- | :------------------------- | :------------------ | :--------------------------------------------------------------------------- |
@@ -122,7 +122,7 @@ Khi cho script gửi thử `36` request mẫu gồm cả dữ liệu đúng và 
 
 ### 5.6. Xây dựng kịch bản người dùng `OP-1` và chốt các ngưỡng đo
 
-Có danh sách 15 đường dẫn rồi, vấn đề tiếp theo là phải phân bổ lượt gửi thế nào cho giống người dùng thật thay vì gọi đều mọi API một cách máy móc. Nhóm tham khảo tài liệu hướng dẫn kiểm thử hiệu năng web của **Microsoft** (2007) cùng phương pháp lập **hồ sơ vận hành (Operational Profile)** của **Musa** (1993) và công trình **WESSBAS** (2018): mô phỏng lại đúng tỷ lệ công việc hằng ngày của người dùng dựa trên luồng chuyển trang thật của ứng dụng. Từ đó, nhóm dựng một ngày làm việc mẫu của nhân viên phòng khám (gọi là hồ sơ **`OP-1`**) gồm 6 tác vụ:
+Có danh sách 15 đường dẫn rồi, vấn đề tiếp theo là phải phân bổ lượt gửi thế nào cho giống người dùng thật thay vì gọi đều mọi API một cách máy móc. Nhóm tham khảo tài liệu hướng dẫn kiểm thử hiệu năng web của **Microsoft** (2007) cùng phương pháp lập **hồ sơ vận hành (Operational Profile)** của **Musa** (1993) và công trình **WESSBAS** (2018) [10]: mô phỏng lại đúng tỷ lệ công việc hằng ngày của người dùng dựa trên luồng chuyển trang thật của ứng dụng. Từ đó, nhóm dựng một ngày làm việc mẫu của nhân viên phòng khám (gọi là hồ sơ **`OP-1`**) gồm 6 tác vụ:
 
 | Tác vụ                 | Tỷ lệ | Các bước thao tác (kèm endpoint gọi)                                                                                             | Request (T1/T2/T3) |
 | :--------------------- | :---: | :------------------------------------------------------------------------------------------------------------------------------- | :----------------: |
@@ -147,21 +147,21 @@ Từ bài toán hiệu năng chịu tải đã chọn ở mục 5.1, để mỗi
 
 * **`NFR-PERF-01` (Thời gian phản hồi dưới tải):** Khi chạy ở mức `55 req/s` hoặc `110 req/s` theo hồ sơ `OP-1`, `95%` số request của từng nhóm (`T1`, `T2`, `T3`) phải phản hồi đúng dưới `800 ms`. Yêu cầu đạt khi cả 6 giá trị (`3 nhóm × 2 mức tải`) đều từ *"Chấp nhận được"* trở lên.
 
-| Ngưỡng                              | p95       | Ý nghĩa                                                                  |
-| :---------------------------------- | :-------: | :----------------------------------------------------------------------- |
-| **Vượt mục tiêu (*Stretch*)**       | 10 ms     | Gần như nhanh bằng lúc chỉ có 1 người dùng.                              |
-| **Mục tiêu (*Goal*)**               | 100 ms    | Bấm xong có phản hồi ngay lập tức, không thấy khựng.                     |
-| **Ngưỡng đạt (*Fail*)**             | 800 ms    | Đủ nhanh để trang web tải trọn vẹn trên trình duyệt trong khoảng 1 giây. |
-| **Giới hạn dùng được (*Survival*)** | 10.000 ms | Chờ quá 10 giây người dùng thường coi như bị treo và thoát trang.        |
+| Ngưỡng                                  | p95       | Căn cứ và ý nghĩa                                                                                                                                           |
+| :-------------------------------------- | :-------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Vượt mục tiêu (*Stretch*)**           | 10 ms     | Chốt theo mốc nền 1 người dùng lúc rảnh; lưu ý riêng nhóm tìm kiếm `T2` vốn đã đạt `8,74–9,46 ms` ở `20 req/s`, nên ngưỡng `10 ms` rất khắt khe với `T2`.   |
+| **Mục tiêu (*Goal*)**                   | 100 ms    | Theo mốc cảm nhận của Nielsen [6]: dưới `0,1 s` (`100 ms`) người dùng cảm nhận hệ thống phản hồi tức thì.                                                   |
+| **Ngưỡng không đạt (*Fail*)**           | 800 ms    | Theo chuẩn Time to First Byte (TTFB) của Google web.dev [7] (`≤ 800 ms` là ngưỡng máy chủ tốt), chừa `~200 ms` dựng trang để kịp mốc `1 s` của Nielsen [6]. |
+| **Ngưỡng không dùng được (*Survival*)** | 10.000 ms | Theo mốc giới hạn tập trung của Nielsen [6]: chờ quá `10 s` người dùng mất kiên nhẫn và thoát trang.                                                        |
 
 * **`NFR-PERF-02` (Năng lực chịu tải):** Với hồ sơ `OP-1`, PetClinic phải giữ `p95` của cả 3 nhóm dưới `800 ms` khi tải cao hơn `110 req/s`. Nhóm đo bằng cách tăng dần tải từ `60` lên `240 req/s` (mỗi bậc tăng `10 req/s` và giữ `60 giây`), lấy bậc cao nhất liên tiếp từ dưới lên mà cả 3 nhóm vẫn dưới `800 ms`.
 
-| Ngưỡng                              | Tốc độ (req/s) | ≈ Người dùng | Ý nghĩa                                     |
-| :---------------------------------- | :------------: | :----------: | :------------------------------------------ |
-| **Vượt mục tiêu (*Stretch*)**       | 220            | ~1.100       | Gấp đôi tải cao điểm (dư một nửa sức chứa). |
-| **Mục tiêu (*Goal*)**               | 165            | ~825         | Gấp 1,5 lần tải cao điểm.                   |
-| **Ngưỡng đạt (*Fail*)**             | 110            | ~550         | Đáp ứng vừa đúng tải cao điểm.              |
-| **Giới hạn dùng được (*Survival*)** | 55             | ~275         | Chỉ gánh được mức tải bình thường.          |
+| Ngưỡng                                  | Tốc độ (req/s) | ≈ Người dùng | Căn cứ và ý nghĩa                                                                                    |
+| :-------------------------------------- | :------------: | :----------: | :--------------------------------------------------------------------------------------------------- |
+| **Vượt mục tiêu (*Stretch*)**           | 220            | ~1.100       | Giả định gấp `2×` tải cao điểm (kỳ vọng tải đỉnh dùng `≤ 50%` năng lực theo quy hoạch năng lực [9]). |
+| **Mục tiêu (*Goal*)**                   | 165            | ~825         | Giả định gấp `1,5×` tải cao điểm (kỳ vọng tải đỉnh dùng `≤ 67%` năng lực [9]).                       |
+| **Ngưỡng không đạt (*Fail*)**           | 110            | ~550         | Đáp ứng vừa đúng tải cao điểm.                                                                       |
+| **Ngưỡng không dùng được (*Survival*)** | 55             | ~275         | Chỉ gánh được mức tải bình thường.                                                                   |
 
 ### 5.7. Chạy tự động, đối chứng bằng Vegeta và tự chấm
 
@@ -213,7 +213,7 @@ Kịch bản `OP-1` chạy ổn định, `0` lỗi và công cụ gửi tải `k
 | 110         | T2: GET /owners tìm  | 24,70      | 22,65      | 29,03      | **24,70**     | Đạt mục tiêu  | 775              |
 | 110         | T3: POST lưu dữ liệu | 4,07       | 4,13       | 5,17       | **4,13**      | Vượt mục tiêu | 796              |
 
-**Kết luận `NFR-PERF-01`: Đạt mục tiêu (Đạt yêu cầu).** Cả `6` tiêu chí đều không lỗi; chậm nhất là nhóm tìm kiếm `T2` ở tải `110 req/s` (`24,70 ms`), thấp hơn rất xa ngưỡng đạt `800 ms` và còn dư ít nhất `775 ms` cho đường mạng.
+**Kết luận `NFR-PERF-01`: Đạt mục tiêu (Đạt yêu cầu).** Cả `6` tiêu chí đều không lỗi; chậm nhất là nhóm tìm kiếm `T2` ở tải `110 req/s` (`24,70 ms`), thấp hơn rất xa ngưỡng không đạt `800 ms` [7] và còn dư ít nhất `775 ms` cho đường mạng. Mức chung dừng ở *"Đạt mục tiêu"* hoàn toàn là do riêng `T2` ở `55 req/s` đạt `11,56 ms` — chỉ vượt ngưỡng `Stretch` (`10 ms`) đúng `1,56 ms` — trong khi `T1` (`4,25` và `6,20 ms`) và `T3` (`4,72` và `4,13 ms`) đều đạt *"Vượt mục tiêu"*.
 
 ### 6.4. `NFR-PERF-02` (Năng lực chịu tải theo `OP-1`)
 
@@ -224,7 +224,7 @@ Kịch bản `OP-1` chạy ổn định, `0` lỗi và công cụ gửi tải `k
 | 3            | 140                  | ~700         | Chấp nhận được     |
 | **Trung vị** | **140**              | **~700**     | **Chấp nhận được** |
 
-**Kết luận `NFR-PERF-02`: Chấp nhận được – không ổn định 1/3 (Đạt yêu cầu).** Ở lần 1 và 3, hệ thống giữ được `p95 < 800 ms` tới `140 req/s` rồi mới nghẽn CPU (`98–99%`) ở `150 req/s`. Riêng lần 2 bị vấp ở bậc `120 req/s` (rồi chạy bình thường lại ở `130–140 req/s`), nên theo quy tắc chấm liên tiếp chỉ tính `110 req/s` và ghi chú không ổn định.
+**Kết luận `NFR-PERF-02`: Chấp nhận được – không ổn định 1/3 (Đạt yêu cầu).** Cần nói thẳng rằng với năng lực tối đa đo được trên `1 vCPU` là `140 req/s` (`< Goal 165 req/s`), trên cấu hình này yêu cầu `NFR-PERF-02` **không thể vượt qua mức *"Chấp nhận được"*** (vẫn đạt yêu cầu vì `> 110 req/s`, nhưng chưa đạt mức dự phòng giả định `1,5×` hay `2×`). Ở lần 1 và 3, hệ thống giữ được `p95 < 800 ms` tới `140 req/s` rồi mới nghẽn CPU (`98–99%`) ở `150 req/s`. Riêng lần 2 bị vấp ở bậc `120 req/s` (rồi chạy bình thường lại ở `130–140 req/s`), nên theo quy tắc chấm liên tiếp chỉ tính `110 req/s` và ghi chú không ổn định.
 
 ### 6.5. Đối chứng k6 và Vegeta (cùng `OP-1`)
 
@@ -242,6 +242,14 @@ Kịch bản `OP-1` chạy ổn định, `0` lỗi và công cụ gửi tải `k
 
 Cả `9` lượt Vegeta đều có `0` lỗi và chênh lệch `p95` so với k6 nhỏ hơn `1 ms` (`-0,36` đến `+0,73 ms`), xác nhận số đo của k6 là chính xác.
 
+### 6.6. Ước tính phần cứng để đạt Mục tiêu (`165 req/s`) và Vượt mục tiêu (`220 req/s`)
+
+Trên cấu hình thử nghiệm `1 vCPU / 1 GiB RAM`, nút thắt duy nhất của PetClinic là **CPU** (`110 req/s` dùng CPU trung bình `35,8–40,6%`, đỉnh `81,3–109,5%`, RAM tối đa mới đạt `362 MiB`; ở bài bậc thang đạt `81–87%` CPU tại `140 req/s` và bão hòa `98–101%` từ `≥ 150 req/s`, RAM tối đa `~523 MiB` vẫn còn dư nhiều trong hạn mức `1.024 MiB`). Từ năng lực trần `C₁ = 140 req/s` trên `1 vCPU`:
+
+* **Ước tính tuyến tính tối thiểu (`Mục tiêu / 140`):** cần **`165 / 140 ≈ 1,18 vCPU`** cho Mục tiêu (`165 req/s`) và **`220 / 140 ≈ 1,57 vCPU`** cho Vượt mục tiêu (`220 req/s`).
+* **Tính thêm hao phí đa nhân (hệ số mở rộng thực tế khoảng `75–85%` do GC JVM và khóa đồng bộ H2) và biên an toàn `CPU < 80%`:** để đạt ổn định **Mục tiêu `165 req/s`** cần tối thiểu **`2 vCPU / 1 GiB RAM`** (khi đó `165 req/s` chiếm `~60–75%` sức chịu tải ước tính `~210–240 req/s` của `2 vCPU`); để đạt chắc chắn **Vượt mục tiêu `220 req/s`** cần **`3 vCPU / 1–1,5 GiB RAM`**.
+* **Kiểm chứng đề xuất:** nhóm chưa chạy thực nghiệm ở cấu hình `2 vCPU` trong bộ số liệu này; có thể kiểm tra trực tiếp bằng cách đổi `cpus: "2.0"` trong `docker-compose.yml` và chạy 1 lượt bậc thang (`~20` phút).
+
 ## 7. Giới hạn
 
 * **Đo trong mạng nội bộ Docker (`< 1 ms`):** chưa cộng độ trễ mạng Internet thật, nên bảng kết quả ghi kèm phần `Dư cho mạng`.
@@ -249,11 +257,11 @@ Cả `9` lượt Vegeta đều có `0` lỗi và chênh lệch `p95` so với k6
 * **Hồ sơ `OP-1` là giả định:** tỷ lệ 6 tác vụ và thời gian nghỉ `5 s` do nhóm tự xây dựng vì thiếu log truy cập thật.
 * **Mức tải đỉnh `110 req/s` hơi sát trần ở máy 4 luồng:** `110 req/s` chiếm ~`79%` năng lực thực tế (`140 req/s`), lý giải việc lần 2 vấp nhẹ ở `120 req/s`; nếu đặt đúng mức `70%` cho máy `4` luồng thì tải đỉnh an toàn là `100 req/s`.
 * **Bài tăng bậc chạy nối tiếp:** không khởi động lại PetClinic giữa từng bậc `60 → 240 req/s`.
-* **Một cấu hình hạ tầng:** mới đo cố định ở `1 vCPU / 1 GB RAM`.
+* **Một cấu hình hạ tầng:** mới đo cố định ở `1 vCPU / 1 GB RAM`; mức `2–3 vCPU` cho `165` và `220 req/s` là ước tính từ số đo `1 vCPU`, chưa chạy kiểm chứng thực nghiệm ở `cpus: "2.0"`.
 
 ## 8. Kết luận
 
-Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring PetClinic** trên cấu hình chuẩn `4 luồng CPU / 8 GB RAM`: từ đặc tả `NFR-PERF-01` và `NFR-PERF-02` theo chuẩn ISO/Planguage, quét mã nguồn để dựng kịch bản `OP-1`, tới đo lặp `3` lần bằng `k6` và đối chứng bằng `Vegeta`. Cả hai yêu cầu đều **đạt**: **`NFR-PERF-01`** ở mức **Đạt mục tiêu** (`24,70 ms < 800 ms`, `0` lỗi) và **`NFR-PERF-02`** ở mức **Chấp nhận được – không ổn định 1/3** với năng lực `140 req/s` (`≈ 700` người dùng).
+Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring PetClinic** trên cấu hình chuẩn `4 luồng CPU / 8 GB RAM`: từ đặc tả `NFR-PERF-01` và `NFR-PERF-02` theo chuẩn ISO/Planguage, quét mã nguồn để dựng kịch bản `OP-1`, tới đo lặp `3` lần bằng `k6` và đối chứng bằng `Vegeta`. Cả hai yêu cầu đều **đạt**: **`NFR-PERF-01`** ở mức **Đạt mục tiêu** (`24,70 ms < 800 ms`, `0` lỗi) và **`NFR-PERF-02`** dừng ở mức **Chấp nhận được – không ổn định 1/3** với năng lực `140 req/s` (`≈ 700` người dùng), không thể vượt mức này trên `1 vCPU`; để đạt Mục tiêu (`165 req/s`) và Vượt mục tiêu (`220 req/s`) ước tính cần nâng PetClinic lên tối thiểu `2 vCPU` và `3 vCPU`.
 
 ## Tài liệu tham khảo
 
@@ -282,26 +290,26 @@ Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring 
 | **Cách đo**        | `k6 1.5.0`; làm nóng `60 s` ở `10 req/s`; đo `300 s` mỗi mức tải; khởi động lại ứng dụng giữa các lần; chạy `3` lần lấy trung vị; bỏ lượt nếu CPU k6 quá `80%`.                                                                                                                                                                                                                     |
 | **Điều kiện**      | Cấu hình Docker ở mục 5.4; dữ liệu mẫu ban đầu; hồ sơ `OP-1`; ngày khám đặt bằng `hôm nay + 7`.                                                                                                                                                                                                                                                                                     |
 | **Số đo lúc rảnh** | 1 người dùng: trung vị `p95 = 5,46 ms` (`0%` lỗi); kiểm thử chuẩn `20 req/s` (`OP-1`): `T1 = 4,61 ms`, `T2 = 8,83 ms`, `T3 = 5,89 ms`.                                                                                                                                                                                                                                              |
-| **Ngưỡng**         | Vượt mục tiêu `10 ms`, Mục tiêu `100 ms`, Ngưỡng đạt `800 ms`, Giới hạn dùng được `10.000 ms`.                                                                                                                                                                                                                                                                                      |
-| **Căn cứ**         | Cảm nhận phản hồi của người dùng (`0,1 s` tức thì, tải trang dưới `1 s`, quá `10 s` bỏ trang) và kết quả đo nền 1 người dùng.                                                                                                                                                                                                                                                       |
+| **Ngưỡng**         | Vượt mục tiêu `10 ms`, Mục tiêu `100 ms`, Ngưỡng không đạt (*Fail*) `800 ms`, Ngưỡng không dùng được (*Survival*) `10.000 ms`.                                                                                                                                                                                                                                                      |
+| **Căn cứ**         | Chuẩn cảm nhận của Nielsen [6] (`0,1 s` tức thì, `1 s` giữ luồng suy nghĩ, `10 s` rời bỏ), chuẩn TTFB `≤ 800 ms` của Google web.dev [7], và kết quả đo nền 1 người dùng (ngưỡng `10 ms` rất khắt khe với `T2`).                                                                                                                                                                     |
 | **Rủi ro**         | Dữ liệu tăng làm trang chủ nuôi chậm dần; container thiếu CPU khi tải tiến gần điểm bão hòa.                                                                                                                                                                                                                                                                                        |
 | **Kiểm chứng**     | Đo tự động; đạt khi cả 6 giá trị `p95` đều từ mức *"Chấp nhận được"* trở lên.                                                                                                                                                                                                                                                                                                       |
 
 ### `NFR-PERF-02`
 
-| Mục                | Nội dung                                                                                                                                                                      |
-| :----------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Mã / phiên bản** | `NFR-PERF-02` / `1.3`                                                                                                                                                         |
-| **Đặc tính**       | Hiệu năng – Năng lực chịu tải (`ISO/IEC 25010:2023`)                                                                                                                          |
-| **Ý chính**        | Ứng dụng giữ được khoảng năng lực dự phòng an toàn so với tải cao điểm.                                                                                                       |
-| **Đại lượng đo**   | Tốc độ gửi cao nhất (`req/s`, bước `10`) mà `p95` của cả 3 nhóm đều dưới `800 ms` trong suốt bậc `60 s` theo `OP-1` (tỷ lệ bỏ lượt `≤ 1%`); quy ra người dùng `= tốc độ × 5`. |
-| **Cách đo**        | `k6 1.5.0`, tăng từ `60` lên `240 req/s`, mỗi bậc `60 s` sau khi làm nóng `60 s`; chạy `3` lần lấy trung vị; bỏ bậc có CPU k6 quá `80%`.                                      |
-| **Điều kiện**      | Như `NFR-PERF-01`.                                                                                                                                                            |
-| **Số đo hiện tại** | Trung vị `140 req/s` (≈ `700` người dùng đồng thời; 3 lần: `140 / 110 / 140 req/s`).                                                                                          |
-| **Ngưỡng**         | Vượt mục tiêu `220`, Mục tiêu `165`, Ngưỡng đạt `110`, Giới hạn dùng được `55 req/s` (khoảng `1.100 / 825 / 550 / 275` người dùng).                                           |
-| **Căn cứ**         | Ngưỡng đạt = tải cao điểm; Giới hạn dùng được = tải bình thường; Mục tiêu và Vượt mục tiêu bằng `1,5` và `2` lần tải cao điểm.                                                |
-| **Rủi ro**         | k6 chạm ngưỡng quá tải CPU trước PetClinic ở các bậc tốc độ cao.                                                                                                              |
-| **Kiểm chứng**     | Đo tự động; đạt khi kết luận từ mức *"Chấp nhận được"* trở lên.                                                                                                               |
+| Mục                | Nội dung                                                                                                                                                                                                                                                              |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mã / phiên bản** | `NFR-PERF-02` / `1.3`                                                                                                                                                                                                                                                 |
+| **Đặc tính**       | Hiệu năng – Năng lực chịu tải (`ISO/IEC 25010:2023`)                                                                                                                                                                                                                  |
+| **Ý chính**        | Ứng dụng giữ được khoảng năng lực dự phòng an toàn so với tải cao điểm.                                                                                                                                                                                               |
+| **Đại lượng đo**   | Tốc độ gửi cao nhất (`req/s`, bước `10`) mà `p95` của cả 3 nhóm đều dưới `800 ms` trong suốt bậc `60 s` theo `OP-1` (tỷ lệ bỏ lượt `≤ 1%`); quy ra người dùng `= tốc độ × 5`.                                                                                         |
+| **Cách đo**        | `k6 1.5.0`, tăng từ `60` lên `240 req/s`, mỗi bậc `60 s` sau khi làm nóng `60 s`; chạy `3` lần lấy trung vị; bỏ bậc có CPU k6 quá `80%`.                                                                                                                              |
+| **Điều kiện**      | Như `NFR-PERF-01`.                                                                                                                                                                                                                                                    |
+| **Số đo hiện tại** | Trung vị `140 req/s` (≈ `700` người dùng đồng thời; 3 lần: `140 / 110 / 140 req/s`).                                                                                                                                                                                  |
+| **Ngưỡng**         | Vượt mục tiêu `220`, Mục tiêu `165`, Ngưỡng không đạt (*Fail*) `110`, Ngưỡng không dùng được (*Survival*) `55 req/s` (khoảng `1.100 / 825 / 550 / 275` người dùng).                                                                                                   |
+| **Căn cứ**         | Ngưỡng không đạt (`Fail`) = tải cao điểm; Ngưỡng không dùng được (`Survival`) = tải bình thường; Mục tiêu và Vượt mục tiêu đặt giả định bằng `1,5×` và `2×` tải cao điểm [9] (trên `1 vCPU` năng lực đo `140 req/s < 165` nên không thể vượt mức *"Chấp nhận được"*). |
+| **Rủi ro**         | k6 chạm ngưỡng quá tải CPU trước PetClinic ở các bậc tốc độ cao.                                                                                                                                                                                                      |
+| **Kiểm chứng**     | Đo tự động; đạt khi kết luận từ mức *"Chấp nhận được"* trở lên.                                                                                                                                                                                                       |
 
 ## Phụ lục B. Code và dữ liệu
 
