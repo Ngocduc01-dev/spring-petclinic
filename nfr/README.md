@@ -1,51 +1,43 @@
-# Kiểm thử phi chức năng: hiệu năng chịu tải của PetClinic
+# Kiểm thử phi chức năng: hiệu năng chịu tải của Spring PetClinic
 
-Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: công cụ lấy dữ kiện và đo, LLM viết yêu cầu và kịch bản, công cụ chấm. Mã nguồn ứng dụng là chính repo này (commit gốc 500158f), thư mục `nfr/` chỉ chứa phần kiểm thử, ko sửa gì code của app.
-
-Tài liệu chính trên Google Docs (tab Phase 1, 2, 3). Ở đây là code, kết quả đo và bản đặc tả.
+Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: công cụ lấy dữ kiện và đo, LLM viết yêu cầu và kịch bản, công cụ chấm. Mã nguồn ứng dụng là chính repo này (commit gốc `500158f`), thư mục `nfr/` chỉ chứa phần kiểm thử, không sửa code của app.
 
 ## Có gì trong này
 
 ```
 nfr/
-  spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, 02 (Planguage, có số và ngưỡng)
-  docs/                   nghiên cứu: chuẩn, công cụ, cách chọn thao tác, kế hoạch
-  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 1 vCPU / 512 MiB
-  docker/                 Dockerfile build app từ gốc repo
-  tools/                  script đo và thu thập ngữ cảnh
-  runs/                   kết quả đo (baseline, step, ops) và prompt đã điền
-  context/                ngữ cảnh công cụ lấy từ code (md cho người đọc, json cho máy)
-  operations/             mỗi thao tác 1 file (giống units/u0001 bên Ceres)
-  prompts/                prompt chung cho LLM (Phase 4)
+  spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, NFR-PERF-02 (v1.3, Planguage)
+  docs/                   nghiên cứu, báo cáo cuối (BAO_CAO_TUAN_13.md) & API docs (endpoints.html, swagger.html, openapi.json)
+  monitoring/             cấu hình Prometheus + Pushgateway + 3 Grafana dashboard (k6-live, http-latency, vegeta-live)
+  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Pushgateway (:9091), Prometheus (:9090) & Grafana (:3000)
+  docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
+  tools/                  script đo nền, OP-1, Vegeta, chấm và bộ demo tools/demo/{k6,vegeta}/ + run_demo.ps1
+  context/                ngữ cảnh trích từ mã nguồn & /actuator/mappings
+  operations/             17 file mô tả chi tiết từng endpoint
+  prompts/                prompt chung (Phase 4)
+  runs/                   kết quả đo nền (baseline/), đo từng thao tác (ops/), kiểm thử LLM (llm/)
+  results/duc/            bộ kết quả đo chính thức 3 lần đầy đủ (k6 OP-1 + Vegeta) trên máy chuẩn 4 CPU / 8 GB RAM
+  HUONG_DAN_DO.md         hướng dẫn chạy đầy đủ (~3 giờ) trên Windows + Docker
+  HUONG_DAN_DEMO.md       hướng dẫn demo trực tiếp ≤ 5 phút với Grafana Live Dashboard (:3000)
 ```
 
-Phần Phase 2 của Đức ở gốc repo (`docker/`, `tools/baseline.js`, `runs/`) vẫn giữ nguyên. Bản trong `nfr/` là bản cấu hình chung đã thống nhất (k6 ghim 1.5.0, đo 3 lần, có thao tác ghi).
+## Kết quả chính thức (máy chuẩn 4 luồng CPU / 8 GB RAM, `results/duc/`)
 
-## Chạy lại
+- **Đo nền (1 người dùng, `120 s` sau `60 s` làm nóng):** trung vị `p50 = 2,72 ms`, `p95 = 5,46 ms`, `0` lỗi (`1.170` reqs/lần).
+- **Kiểm thử chuẩn (`20 req/s`, `OP-1`, `300 s`):** trung vị `p95` `T1 = 4,61 ms`, `T2 = 8,83 ms`, `T3 = 5,89 ms`, `0` lỗi.
+- **`NFR-PERF-01` (55 & 110 req/s, ngưỡng đạt `< 800 ms`):** **Đạt mục tiêu** (`p95` chậm nhất là `24,70 ms` ở nhóm tìm kiếm `T2` tại `110 req/s`, `0` lỗi).
+- **`NFR-PERF-02` (bậc thang `60 → 240 req/s`):** năng lực `140 / 110 / 140 req/s`, trung vị **`140 req/s`** (≈ `700` người dùng) → **Chấp nhận được (không ổn định 1/3)**.
+- **Đối chứng `Vegeta 12.13.0` (`20 / 55 / 110 req/s`):** `9/9` lượt `0` lỗi, chênh `p95` so với `k6 1.5.0` dưới `1 ms` (`-0,36` đến `+0,73 ms`).
+- **Kiểm tự động kịch bản LLM sinh (Phase 4, `runs/llm/check.md`):** `3/3` lần chạy đạt kiểm tĩnh.
 
-Cần Docker Desktop, Node 18+, Git Bash (Windows). Máy chuẩn của nhóm: 4 luồng CPU, 8 GB RAM. Chạy trong thư mục `nfr/`:
+## Demo trực tiếp (`Prometheus + Pushgateway + Grafana` + `API Docs`)
 
-```bash
-docker compose build petclinic                         # build image từ gốc repo, khoảng 5 phút lần đầu
-MSYS_NO_PATHCONV=1 bash tools/run_baseline.sh          # Phase 2: đo nền 1 người dùng, 3 lần
-node tools/summarize.mjs baseline                      # -> runs/baseline/result.md
-MSYS_NO_PATHCONV=1 RATES=20,40,80,120,160,200,240 bash tools/run_step.sh   # đo bậc thang
-node tools/summarize.mjs step                          # -> runs/step/result.md
-node tools/context.mjs                                 # Phase 3: đọc code + gửi thử -> context/, runs/prompt.md
-node tools/ops.mjs                                     # Phase 3: chi phí từng thao tác, dữ liệu phình -> runs/ops/
-node tools/context.mjs && node tools/operations.mjs    # ghép số đo vào ngữ cảnh, sinh operations/
-```
-
-Đo theo spec v1.3 (k6 theo OP-1, đối chứng Vegeta, chấm 5 mức): xem `HUONG_DAN_DO.md`.
-
-`tools/nfr.mjs` là bản nháp pipeline cho Phase 4–5 (gọi LLM, chạy kịch bản, chấm), chưa dùng.
-
-## Kết quả tới giờ (máy i5-12500H)
-
-- Đo nền 1 người dùng, 3 lần: p95 5,46 ms, ko lỗi.
-- Đo bậc thang: tới 160 request/s p95 vẫn khoảng 5 ms; 200 request/s thì bão hòa (thông lượng chỉ 170, p95 5,7 s).
-- 17 endpoint, đọc từ code và `/actuator/mappings` khớp nhau. Phân loại 10 đưa vào, 6 có điều kiện, 1 loại. Gửi thử 36 request, mã trả về khớp code 36/36.
-- Thêm 2000 lịch khám cho một thú thì trang chủ nuôi đó từ 4,7 ms lên 27,9 ms (khoảng +11,5 ms mỗi 1000 lịch khám).
-- 1 người dùng gửi liên tiếp ko nghỉ đã dùng hết 1 vCPU (khoảng 194 request/s), Docker hãm CPU, p99 lên 52 ms.
-
-Còn lại: chốt hỗn hợp tải OP-1, cho LLM viết kịch bản (Phase 4), đo và chấm theo spec (Phase 5).
+1. Bật sẵn stack demo và 3 Grafana dashboard: `.\tools\run_demo.ps1 -UpOnly`
+2. Chạy bất kỳ bài nào trong **5 script k6 + 5 script Vegeta** (`01_baseline`, `02_bench_20`, `03_nfr01_55`, `04_nfr01_110`, `05_nfr02_step`):
+   - Đúng thông số chuẩn: `.\tools\run_demo.ps1 -Tool k6 -Test 01_baseline`
+   - Demo nhanh trên lớp (`-Quick`): `.\tools\run_demo.ps1 -Tool k6 -Test 04_nfr01_110 -Quick` hoặc `-Tool vegeta`
+3. Xem trực tiếp trên Grafana (`http://localhost:3000`):
+   - `petclinic-k6-live`: chứng minh `VUs`, thời lượng đo `120 s`, `req/s`, `p95` vs `800 ms`, `T1/T2/T3`.
+   - `petclinic-http-latency`: latency chuẩn APM (`Avg/p50/p95/p99/Max`, timing phases, `GET/POST`, `200/302`, từng endpoint).
+   - `petclinic-vegeta-live`: đối chứng Vegeta theo thời gian thực (`RPS`, `p50/p95/p99`, `T1/T2/T3`, từng endpoint).
+4. Mở `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` để trình bày danh sách API & schema. Chi tiết xem [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).

@@ -12,6 +12,7 @@ OUT=runs/op1
 mkdir -p "$OUT"
 TESTS=${TESTS:-"bench l55 l110 step"}
 ROUNDS=${ROUNDS:-3}
+START=${START:-1}   # chạy lại riêng một lần, vd START=3 ROUNDS=3 TESTS=step
 {
   echo "date: $(date -Iseconds)"
   powershell -NoProfile -Command "(Get-CimInstance Win32_Processor).Name; '{0:N1} GB RAM' -f ((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB)" 2>/dev/null | tr -d '\r'
@@ -20,7 +21,7 @@ ROUNDS=${ROUNDS:-3}
 
 cpustat() { docker exec petclinic cat /sys/fs/cgroup/cpu.stat | tr '\n' ' '; }
 
-for i in $(seq 1 "$ROUNDS"); do
+for i in $(seq "$START" "$ROUNDS"); do
   for t in $TESTS; do
     case $t in
       bench) ENVS="-e MODE=const -e RATE=20" ;;

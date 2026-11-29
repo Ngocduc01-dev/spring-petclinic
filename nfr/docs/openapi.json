@@ -1,0 +1,631 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Spring PetClinic Endpoints (OpenAPI 3.0)",
+    "version": "4.0.0-SNAPSHOT",
+    "description": "OpenAPI 3.0 specification generated from Spring PetClinic source code (`commit 500158f`, Spring Boot 4.1.0, Java 17).\n\n**Important Spring MVC notes:**\n- Most routes return **Thymeleaf HTML** (`text/html`), except `/vets` and `/actuator/health` (`application/json`).\n- Form submissions use `application/x-www-form-urlencoded`. Successful `POST` returns **HTTP 302** redirect; validation errors return **HTTP 200** re-rendering the HTML form inline (not `400`).\n- Note on **Try it out**: Browsers automatically follow `302` redirects in `fetch()`, so check the generated `curl` command (with `-i`) if you want to inspect the raw `302` status and `Location` header.\n- **Seed IDs (`data.sql`)**: `ownerId` `1..10`, `petId` `1..13`, `vetId` `1..6`. Allowed pet types: `cat`, `dog`, `lizard`, `snake`, `bird`, `hamster`.",
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080",
+      "description": "Local Spring PetClinic / Docker container"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Welcome & Diagnostics",
+      "description": "Landing page, Actuator health, and intentional error demo"
+    },
+    {
+      "name": "Owners",
+      "description": "Search, view, create, and update pet owners (OwnerController)"
+    },
+    {
+      "name": "Pets",
+      "description": "Add and update pets for an owner (PetController + PetValidator)"
+    },
+    {
+      "name": "Visits",
+      "description": "Schedule veterinary visits for a pet (VisitController)"
+    },
+    {
+      "name": "Vets",
+      "description": "Veterinarian directory in HTML and JSON (VetController)"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["Welcome & Diagnostics"],
+        "summary": "Home page",
+        "operationId": "welcome",
+        "description": "Handler: `WelcomeController.welcome()` (`WelcomeController.java`). Renders `welcome.html`.",
+        "responses": {
+          "200": {
+            "description": "Landing HTML page (`welcome`)",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/actuator/health": {
+      "get": {
+        "tags": ["Welcome & Diagnostics"],
+        "summary": "Application health check",
+        "operationId": "actuatorHealth",
+        "description": "Built-in Spring Boot Actuator probe checking app & H2 readiness.",
+        "responses": {
+          "200": {
+            "description": "Application health status",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/HealthResponse" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/oups": {
+      "get": {
+        "tags": ["Welcome & Diagnostics"],
+        "summary": "Intentional error demo endpoint",
+        "operationId": "triggerException",
+        "description": "Handler: `CrashController.triggerException()` (`CrashController.java`). Intentionally throws `RuntimeException` to showcase the error page. Excluded from NFR load profile.",
+        "responses": {
+          "500": {
+            "description": "Throws RuntimeException (intentional HTTP 500)",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners/find": {
+      "get": {
+        "tags": ["Owners"],
+        "summary": "Find Owners search form",
+        "operationId": "initFindForm",
+        "description": "Handler: `OwnerController.initFindForm()` (`OwnerController.java`). Renders `owners/findOwners`.",
+        "responses": {
+          "200": {
+            "description": "Owner search HTML form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners": {
+      "get": {
+        "tags": ["Owners"],
+        "summary": "Search owners by last name (paginated)",
+        "operationId": "processFindForm",
+        "description": "Handler: `OwnerController.processFindForm(page, Owner, BindingResult, Model)`. Case-insensitive prefix search on `lastName` (5 owners/page).",
+        "parameters": [
+          {
+            "name": "lastName",
+            "in": "query",
+            "required": false,
+            "description": "Last name prefix filter. Empty string returns all owners.",
+            "schema": { "type": "string", "default": "", "example": "Davis" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number (5 owners per page). Out-of-range page redirects back to page 1.",
+            "schema": { "type": "integer", "default": 1, "minimum": 1, "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated `owners/ownersList` when >1 match, or `owners/findOwners` with `notFound` error when 0 matches",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Redirect to `/owners/{id}` when exactly 1 owner matches, or `?page=1` if page is out of range",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/2" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/owners/new": {
+      "get": {
+        "tags": ["Owners"],
+        "summary": "Create Owner form",
+        "operationId": "initCreationForm",
+        "description": "Handler: `OwnerController.initCreationForm()`. Renders `owners/createOrUpdateOwnerForm`.",
+        "responses": {
+          "200": {
+            "description": "Blank Owner creation form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Owners"],
+        "summary": "Create a new owner",
+        "operationId": "processCreationForm",
+        "description": "Handler: `OwnerController.processCreationForm(Owner, BindingResult, RedirectAttributes)`.",
+        "requestBody": {
+          "required": true,
+          "description": "New owner fields (all 5 required; `telephone` must be 10 digits).",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/OwnerForm" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation failed -> re-renders `owners/createOrUpdateOwnerForm` with inline errors",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Created successfully -> redirects to `/owners/{id}`",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/11" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/owners/{ownerId}": {
+      "get": {
+        "tags": ["Owners"],
+        "summary": "Get owner details, pets, and visits",
+        "operationId": "showOwner",
+        "description": "Handler: `OwnerController.showOwner(ownerId)`. Renders `owners/ownerDetails`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owner profile with pets and visit history (`owners/ownerDetails`)",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners/{ownerId}/edit": {
+      "get": {
+        "tags": ["Owners"],
+        "summary": "Edit Owner form",
+        "operationId": "initUpdateOwnerForm",
+        "description": "Handler: `OwnerController.initUpdateOwnerForm()`. Pre-populates `owners/createOrUpdateOwnerForm`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-filled Owner edit form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Owners"],
+        "summary": "Update an existing owner",
+        "operationId": "processUpdateOwnerForm",
+        "description": "Handler: `OwnerController.processUpdateOwnerForm(Owner, BindingResult, ownerId, RedirectAttributes)`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Updated owner fields.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/OwnerForm" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation failed -> re-renders `owners/createOrUpdateOwnerForm`",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Updated successfully -> redirects to `/owners/{ownerId}` (or `/owners/{ownerId}/edit` on ID mismatch)",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/1" }
+              }
+            }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners/{ownerId}/pets/new": {
+      "get": {
+        "tags": ["Pets"],
+        "summary": "Create Pet form",
+        "operationId": "initNewPetForm",
+        "description": "Handler: `PetController.initCreationForm(Owner, ModelMap)`. Renders `pets/createOrUpdatePetForm`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blank Pet creation form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Pets"],
+        "summary": "Add a pet to an owner",
+        "operationId": "processNewPetForm",
+        "description": "Handler: `PetController.processCreationForm(Owner, Pet, BindingResult, RedirectAttributes)`. Validated by `PetValidator` (name required, max 30 chars, unique per owner; `birthDate` required and not future; `type` required).",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "New pet attributes.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/PetForm" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation failed (duplicate name, future birthDate, invalid type, etc.) -> re-renders `pets/createOrUpdatePetForm`",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Pet added -> redirects to `/owners/{ownerId}`",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/1" }
+              }
+            }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners/{ownerId}/pets/{petId}/edit": {
+      "get": {
+        "tags": ["Pets"],
+        "summary": "Edit Pet form",
+        "operationId": "initUpdatePetForm",
+        "description": "Handler: `PetController.initUpdateForm()`. Pre-populates `pets/createOrUpdatePetForm`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          },
+          {
+            "name": "petId",
+            "in": "path",
+            "required": true,
+            "description": "Existing pet ID belonging to ownerId (seed data has 1..13). Mismatched owner/pet throws HTTP 500.",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pre-filled Pet edit form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId`/`petId` is missing or pet does not belong to owner",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Pets"],
+        "summary": "Update an existing pet",
+        "operationId": "processUpdatePetForm",
+        "description": "Handler: `PetController.processUpdateForm(Owner, Pet, BindingResult, RedirectAttributes)`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          },
+          {
+            "name": "petId",
+            "in": "path",
+            "required": true,
+            "description": "Existing pet ID belonging to ownerId (seed data has 1..13). Mismatched owner/pet throws HTTP 500.",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Updated pet attributes.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/PetForm" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation failed -> re-renders `pets/createOrUpdatePetForm`",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Pet updated -> redirects to `/owners/{ownerId}`",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/1" }
+              }
+            }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId`/`petId` is invalid",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/owners/{ownerId}/pets/{petId}/visits/new": {
+      "get": {
+        "tags": ["Visits"],
+        "summary": "Create Visit form",
+        "operationId": "initNewVisitForm",
+        "description": "Handler: `VisitController.initNewVisitForm()`. Renders `pets/createOrUpdateVisitForm`.",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          },
+          {
+            "name": "petId",
+            "in": "path",
+            "required": true,
+            "description": "Existing pet ID belonging to ownerId (seed data has 1..13). Mismatched owner/pet throws HTTP 500.",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Visit scheduling form",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId` does not exist or `petId` does not belong to `ownerId`",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      },
+      "post": {
+        "tags": ["Visits"],
+        "summary": "Schedule a new visit",
+        "operationId": "processNewVisitForm",
+        "description": "Handler: `VisitController.processNewVisitForm(Owner, petId, Visit, BindingResult, RedirectAttributes)`. Visit `date` must be strictly after server UTC today (`LocalDate.now()`).",
+        "parameters": [
+          {
+            "name": "ownerId",
+            "in": "path",
+            "required": true,
+            "description": "Existing owner ID (seed data has 1..10). Non-existent ID throws IllegalArgumentException (HTTP 500).",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          },
+          {
+            "name": "petId",
+            "in": "path",
+            "required": true,
+            "description": "Existing pet ID belonging to ownerId (seed data has 1..13). Mismatched owner/pet throws HTTP 500.",
+            "schema": { "type": "integer", "example": 1, "minimum": 1 }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Visit date (after today) and description.",
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": { "$ref": "#/components/schemas/VisitForm" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation failed (past/today date or blank description) -> re-renders `pets/createOrUpdateVisitForm`",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Visit scheduled -> redirects to `/owners/{ownerId}`",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/owners/1" }
+              }
+            }
+          },
+          "500": {
+            "description": "`IllegalArgumentException` when `ownerId`/`petId` is invalid",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "/vets.html": {
+      "get": {
+        "tags": ["Vets"],
+        "summary": "Veterinarians list (HTML, paginated)",
+        "operationId": "showVetList",
+        "description": "Handler: `VetController.showVetList(page, Model)`. Backed by `@Cacheable(\"vets\")`. 5 vets per page.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "1-based page number. Out-of-range page redirects back to page 1.",
+            "schema": { "type": "integer", "default": 1, "minimum": 1, "example": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated `vets/vetList` HTML page",
+            "content": { "text/html": { "schema": { "type": "string" } } }
+          },
+          "302": {
+            "description": "Redirect to `/vets.html?page=1` if page is out of range",
+            "headers": {
+              "Location": {
+                "description": "Redirect target URL",
+                "schema": { "type": "string", "example": "/vets.html?page=1" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/vets": {
+      "get": {
+        "tags": ["Vets"],
+        "summary": "Veterinarians list (JSON)",
+        "operationId": "showResourcesVetList",
+        "description": "Handler: `VetController.showResourcesVetList()` (`@ResponseBody`). Backed by `@Cacheable(\"vets\")`. Not linked from UI templates.",
+        "responses": {
+          "200": {
+            "description": "JSON wrapper containing all 6 veterinarians and their specialties",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/VetsResponse" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "OwnerForm": {
+        "type": "object",
+        "required": ["firstName", "lastName", "address", "city", "telephone"],
+        "properties": {
+          "firstName": { "type": "string", "minLength": 1, "description": "@NotBlank (Person.java)", "example": "An" },
+          "lastName": { "type": "string", "minLength": 1, "description": "@NotBlank (Person.java)", "example": "Nguyen" },
+          "address": { "type": "string", "minLength": 1, "description": "@NotBlank (Owner.java)", "example": "1 Le Loi" },
+          "city": { "type": "string", "minLength": 1, "description": "@NotBlank (Owner.java)", "example": "Ha Noi" },
+          "telephone": { "type": "string", "pattern": "^\\d{10}$", "description": "@NotBlank + @Pattern(regexp=\"\\\\d{10}\") (Owner.java)", "example": "0912345678" }
+        }
+      },
+      "PetForm": {
+        "type": "object",
+        "required": ["name", "birthDate", "type"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 30, "description": "PetValidator required + maxLength 30 + unique per owner (case-insensitive)", "example": "Milo" },
+          "birthDate": { "type": "string", "format": "date", "description": "PetValidator required; @DateTimeFormat(pattern=\"yyyy-MM-dd\"); must not be in the future", "example": "2020-01-01" },
+          "type": { "type": "string", "enum": ["cat", "dog", "lizard", "snake", "bird", "hamster"], "description": "Parsed by PetTypeFormatter against `types` table", "example": "cat" }
+        }
+      },
+      "VisitForm": {
+        "type": "object",
+        "required": ["description"],
+        "properties": {
+          "date": { "type": "string", "format": "date", "description": "@DateTimeFormat(pattern=\"yyyy-MM-dd\"); defaults to LocalDate.now() in entity, but controller rejects <= today (`pastOrToday`)", "example": "2026-12-05" },
+          "description": { "type": "string", "minLength": 1, "description": "@NotBlank (Visit.java)", "example": "Annual checkup" }
+        }
+      },
+      "Specialty": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "radiology" }
+        }
+      },
+      "Vet": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 2 },
+          "firstName": { "type": "string", "example": "Helen" },
+          "lastName": { "type": "string", "example": "Leary" },
+          "specialties": { "type": "array", "items": { "$ref": "#/components/schemas/Specialty" } },
+          "nrOfSpecialties": { "type": "integer", "example": 1 }
+        }
+      },
+      "VetsResponse": {
+        "type": "object",
+        "properties": {
+          "vetList": { "type": "array", "items": { "$ref": "#/components/schemas/Vet" } }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "UP" }
+        }
+      }
+    }
+  }
+}

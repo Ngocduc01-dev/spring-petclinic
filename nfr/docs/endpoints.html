@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring PetClinic — Endpoints &amp; Web Routes Reference</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --sidebar-bg: #0f172a;
+    --sidebar-text: #cbd5e1;
+    --sidebar-muted: #64748b;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #2563eb;
+    --get: #0284c7;
+    --get-bg: #e0f2fe;
+    --post: #059669;
+    --post-bg: #d1fae5;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+    --code-bg: #f1f5f9;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.875em;
+    background: var(--code-bg);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  aside {
+    width: 290px;
+    flex-shrink: 0;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 20px 16px 32px;
+    border-right: 1px solid #1e293b;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .brand-logo {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 15px;
+  }
+  .brand h1 { font-size: 15px; margin: 0; color: #fff; line-height: 1.25; }
+  .brand small { display: block; font-size: 11px; color: var(--sidebar-muted); font-weight: 400; }
+  .search-box {
+    width: 100%; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid #334155; background: #1e293b; color: #fff;
+    font-size: 13px; outline: none; margin-bottom: 10px;
+  }
+  .search-box:focus { border-color: #38bdf8; }
+  .filter-row { display: flex; gap: 6px; margin-bottom: 16px; }
+  .filter-btn {
+    flex: 1; padding: 5px 8px; border-radius: 5px;
+    border: 1px solid #334155; background: #1e293b; color: var(--sidebar-text);
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .filter-btn.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .nav-group { margin-bottom: 14px; }
+  .nav-group-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--sidebar-muted); font-weight: 700; margin: 10px 6px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 8px; padding: 5px 8px;
+    border-radius: 5px; font-size: 12.5px; color: var(--sidebar-text);
+    cursor: pointer; text-decoration: none; overflow: hidden;
+  }
+  .nav-item:hover { background: #1e293b; text-decoration: none; }
+  .nav-item .m {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    min-width: 36px; text-align: center; padding: 1px 4px; border-radius: 3px;
+  }
+  .nav-item .m.GET { background: rgba(2, 132, 199, 0.2); color: #38bdf8; }
+  .nav-item .m.POST { background: rgba(5, 150, 105, 0.2); color: #34d399; }
+  .nav-item .p {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-family: var(--mono); font-size: 11.5px;
+  }
+  main { flex: 1; min-width: 0; padding: 28px 36px 60px; max-width: 1080px; }
+  .hero {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 22px 24px; margin-bottom: 24px;
+  }
+  .hero-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: flex-start; gap: 16px;
+  }
+  .hero h2 { margin: 0 0 6px; font-size: 22px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14px; max-width: 680px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .badge {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    background: var(--code-bg); color: var(--muted);
+    border: 1px solid var(--border); font-weight: 500;
+  }
+  .server-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .server-bar label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .server-bar input {
+    font-family: var(--mono); font-size: 13px; padding: 6px 10px;
+    border: 1px solid #cbd5e1; border-radius: 6px; width: 240px;
+  }
+  .btn-sm {
+    padding: 6px 11px; font-size: 12.5px; font-weight: 600;
+    border-radius: 6px; border: 1px solid #cbd5e1;
+    background: var(--surface); color: var(--text); cursor: pointer;
+  }
+  .btn-sm:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .section-heading {
+    font-size: 18px; margin: 28px 0 12px; padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .ep-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; margin-bottom: 12px; overflow: hidden;
+  }
+  .ep-card.GET { border-left: 4px solid var(--get); }
+  .ep-card.POST { border-left: 4px solid var(--post); }
+  .ep-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 16px; cursor: pointer; user-select: none;
+  }
+  .ep-head:hover { background: #f8fafc; }
+  .method-pill {
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 3px 9px; border-radius: 5px; min-width: 56px; text-align: center;
+  }
+  .method-pill.GET { background: var(--get-bg); color: var(--get); }
+  .method-pill.POST { background: var(--post-bg); color: var(--post); }
+  .ep-path { font-family: var(--mono); font-size: 14px; font-weight: 600; color: var(--text); }
+  .ep-summary { color: var(--muted); font-size: 13.5px; flex: 1; min-width: 180px; }
+  .tag-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 4px; background: var(--code-bg); color: var(--muted);
+  }
+  .tag-pill.write { background: #ecfdf5; color: #047857; }
+  .tag-pill.err { background: var(--err-bg); color: var(--err); }
+  .ep-body {
+    display: none; border-top: 1px solid var(--border);
+    padding: 16px 18px 18px; background: #fcfdff;
+  }
+  .ep-card.open .ep-body { display: block; }
+  .ep-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .ep-desc { margin: 0 0 14px; font-size: 13.5px; }
+  .sub-title {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); font-weight: 700; margin: 14px 0 6px;
+  }
+  table.doc-table {
+    width: 100%; border-collapse: collapse; font-size: 13px;
+    background: #fff; border: 1px solid var(--border); margin-bottom: 10px;
+  }
+  table.doc-table th, table.doc-table td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+    text-align: left; vertical-align: top;
+  }
+  table.doc-table th {
+    background: #f1f5f9; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .status-chip {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    padding: 2px 6px; border-radius: 4px; display: inline-block;
+  }
+  .s200 { background: #dcfce7; color: #166534; }
+  .s302 { background: #dbeafe; color: #1e40af; }
+  .s500 { background: #fee2e2; color: #991b1b; }
+  .callout {
+    background: var(--warn-bg); border-left: 3px solid var(--warn);
+    padding: 8px 12px; font-size: 12.5px; color: #78350f;
+    border-radius: 4px; margin: 10px 0;
+  }
+  .try-box {
+    background: #0f172a; color: #e2e8f0; border-radius: 8px;
+    padding: 12px 14px; margin-top: 12px;
+  }
+  .try-inputs {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px; margin-bottom: 10px;
+  }
+  .try-field label {
+    display: block; font-family: var(--mono); font-size: 11px;
+    color: #94a3b8; margin-bottom: 3px;
+  }
+  .try-field input {
+    width: 100%; padding: 5px 8px; border-radius: 4px;
+    border: 1px solid #334155; background: #1e293b; color: #fff;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .curl-pre {
+    margin: 0; font-family: var(--mono); font-size: 12px;
+    white-space: pre-wrap; word-break: break-all; color: #a5f3fc;
+    background: #020617; padding: 10px; border-radius: 6px;
+    border: 1px solid #1e293b;
+  }
+  .try-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .try-result {
+    margin-top: 8px; font-family: var(--mono); font-size: 12px;
+    background: #020617; border: 1px solid #334155; padding: 8px 10px;
+    border-radius: 6px; display: none; white-space: pre-wrap;
+    max-height: 220px; overflow: auto;
+  }
+  .card-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px 18px; margin-bottom: 16px;
+  }
+  .flow-path {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    background: var(--code-bg); padding: 6px 10px; border-radius: 5px; margin-top: 6px;
+  }
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    aside { width: 100%; height: auto; position: static; }
+    main { padding: 18px 16px 40px; }
+  }
+</style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-logo">PC</div>
+      <div>
+        <h1>Spring PetClinic</h1>
+        <small>Web Routes &amp; API Reference</small>
+      </div>
+    </div>
+    <input id="searchInput" class="search-box" type="search" placeholder="Search path, controller, field...">
+    <div class="filter-row">
+      <button class="filter-btn active" data-method="ALL">All</button>
+      <button class="filter-btn" data-method="GET">GET</button>
+      <button class="filter-btn" data-method="POST">POST</button>
+    </div>
+    <div id="sidebarNav"></div>
+  </aside>
+
+  <main>
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h2>Spring PetClinic — Endpoints &amp; Web Routes</h2>
+          <p>Interactive documentation for all Spring MVC web routes, form validation schemas, JSON endpoints, and health checks in Spring PetClinic.</p>
+          <div class="badges">
+            <span class="badge">Spring Boot 4.1.0</span>
+            <span class="badge">Java 17</span>
+            <span class="badge">Thymeleaf SSR + H2 In-Memory</span>
+            <span class="badge">Commit 500158f</span>
+            <span class="badge">18 Routes</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a class="btn-sm" href="dashboard.html" style="text-decoration:none;display:inline-flex;align-items:center;">Dashboard</a>
+          <a class="btn-sm" href="swagger.html" style="text-decoration:none;display:inline-flex;align-items:center;">Swagger UI</a>
+          <button class="btn-sm" id="expandAllBtn">Expand all</button>
+          <button class="btn-sm" id="collapseAllBtn">Collapse all</button>
+        </div>
+      </div>
+      <div class="server-bar">
+        <label for="baseUrlInput">Base URL</label>
+        <input id="baseUrlInput" type="text" value="http://localhost:8080">
+        <span style="font-size:12px;color:var(--muted);">Used in generated <code>curl</code> snippets and live requests.</span>
+      </div>
+    </section>
+
+    <div id="endpointsContainer"></div>
+
+    <h2 class="section-heading" id="sec-schemas">Form Schemas &amp; Validation Rules</h2>
+    <div id="schemasContainer"></div>
+
+    <h2 class="section-heading" id="sec-seed">Seed Data (<code>db/h2/data.sql</code>)</h2>
+    <div id="seedContainer"></div>
+
+    <h2 class="section-heading" id="sec-flows">Page Navigation &amp; Redirect Flows</h2>
+    <div id="flowsContainer"></div>
+  </main>
+
+<script>
+const DOC = {"app":{"repo":"https://github.com/spring-projects/spring-petclinic","commit":"500158f732419217507c7656904b8e6aa1bcc0d6","date":"2026-09-29","springBoot":"4.1.0","java":"17"},"routes":[{"id":"ep-1","method":"GET","path":"/","handler":"WelcomeController.welcome","file":"system/WelcomeController.java","group":"Welcome & Diagnostics","summary":"Home page","desc":"Renders the Spring PetClinic landing page with top-level navigation to Find Owners, Veterinarians, and the demo error route.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (welcome)"],"rejects":[],"views":["welcome"],"redirects":[],"navPath":["GET /"]},{"id":"ep-2","method":"GET","path":"/oups","handler":"CrashController.triggerException","file":"system/CrashController.java","group":"Welcome & Diagnostics","summary":"Intentional error demo endpoint","desc":"Intentionally throws a RuntimeException to demonstrate Spring Boot's error page / error handling (HTTP 500). Linked in the navbar menu.","responseKind":"500 Error","writes":false,"grows":false,"excluded":true,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["throws RuntimeException (intentional HTTP 500)"],"rejects":[],"views":[],"redirects":[],"navPath":["GET /","GET /oups"]},{"id":"ep-3","method":"GET","path":"/owners","handler":"OwnerController.processFindForm","file":"owner/OwnerController.java","group":"Owners","summary":"Search owners by last name (paginated)","desc":"Searches owners by lastName prefix (case-insensitive). Returns 302 redirect to /owners/{id} when exactly 1 owner matches, 200 paginated HTML list (5 per page) when multiple match, or 200 search form with notFound error when 0 match. Redirects out-of-range page back to page 1.","responseKind":"HTML / 302","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[{"name":"lastName","type":"string","defaultVal":"Davis","desc":"Last name prefix filter. Empty string returns all owners."},{"name":"page","type":"integer","defaultVal":"1","desc":"1-based page number (5 owners per page)."}],"formName":null,"defaultBody":null,"outcomes":["302 → /owners","200 HTML (owners/findOwners)","302 → /owners/ + owner.getId()","200 HTML (owners/ownersList)"],"rejects":[{"field":"lastName","code":"notFound","when":"ownersResults.isEmpty()"}],"views":["owners/findOwners","owners/ownersList"],"redirects":["/owners","/owners/{id}"],"navPath":["GET /","GET /owners/find","GET /owners"]},{"id":"ep-4","method":"GET","path":"/owners/{ownerId}","handler":"OwnerController.showOwner","file":"owner/OwnerController.java","group":"Owners","summary":"Get owner details, pets, and visits","desc":"Displays full profile for an owner along with eagerly loaded pets and each pet's visit history. Throws IllegalArgumentException (HTTP 500) if ownerId does not exist.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID (1–10 in seed data)."}],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (owners/ownerDetails)"],"rejects":[],"views":["owners/ownerDetails"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}"]},{"id":"ep-5","method":"GET","path":"/owners/{ownerId}/edit","handler":"OwnerController.initUpdateOwnerForm","file":"owner/OwnerController.java","group":"Owners","summary":"Edit Owner form","desc":"Pre-populates the Owner edit form for the specified ownerId.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID (1–10 in seed data)."}],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (owners/createOrUpdateOwnerForm)"],"rejects":[],"views":["owners/createOrUpdateOwnerForm"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/edit"]},{"id":"ep-6","method":"POST","path":"/owners/{ownerId}/edit","handler":"OwnerController.processUpdateOwnerForm","file":"owner/OwnerController.java","group":"Owners","summary":"Update an existing owner","desc":"Validates and updates an existing Owner. Redirects (302) to /owners/{ownerId} on success, or returns 200 with the form on validation errors. Rejects mismatched owner IDs.","responseKind":"302 / HTML","writes":true,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID (1–10 in seed data)."}],"queryParams":[],"formName":"Owner","defaultBody":{"firstName":"George","lastName":"Franklin","address":"110 W. Liberty St.","city":"Madison","telephone":"6085551023"},"outcomes":["200 HTML (owners/createOrUpdateOwnerForm)","302 → /owners/{ownerId}/edit","302 → /owners/{ownerId}"],"rejects":[{"field":"id","code":"mismatch","when":"!Objects.equals(owner.getId(), ownerId)"}],"views":["owners/createOrUpdateOwnerForm"],"redirects":["/owners/{ownerId}/edit","/owners/{ownerId}"],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/edit","POST /owners/{ownerId}/edit"]},{"id":"ep-7","method":"GET","path":"/owners/{ownerId}/pets/{petId}/edit","handler":"PetController.initUpdateForm","file":"owner/PetController.java","group":"Pets","summary":"Edit Pet form","desc":"Pre-populates the Pet edit form. petId must belong to ownerId.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."},{"name":"petId","type":"integer","defaultVal":"1","desc":"Existing pet ID belonging to ownerId."}],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (pets/createOrUpdatePetForm)"],"rejects":[],"views":["pets/createOrUpdatePetForm"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/{petId}/edit"]},{"id":"ep-8","method":"POST","path":"/owners/{ownerId}/pets/{petId}/edit","handler":"PetController.processUpdateForm","file":"owner/PetController.java","group":"Pets","summary":"Update an existing pet","desc":"Validates and updates pet details. Checks duplicate name within the same owner and forbids future birthDate. Redirects (302) to /owners/{ownerId} on success; returns 200 form on error.","responseKind":"302 / HTML","writes":true,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."},{"name":"petId","type":"integer","defaultVal":"1","desc":"Existing pet ID belonging to ownerId."}],"queryParams":[],"formName":"Pet","defaultBody":{"name":"Leo","birthDate":"2010-09-07","type":"cat"},"outcomes":["200 HTML (pets/createOrUpdatePetForm)","302 → /owners/{ownerId}"],"rejects":[{"field":"name","code":"duplicate","when":"existingPet != null && !Objects.equals(existingPet.getId(), pet.getId())"},{"field":"birthDate","code":"typeMismatch.birthDate","when":"pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)"},{"field":"name","code":"duplicate","when":"DataIntegrityViolationException caught"}],"views":["pets/createOrUpdatePetForm"],"redirects":["/owners/{ownerId}"],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/{petId}/edit","POST /owners/{ownerId}/pets/{petId}/edit"]},{"id":"ep-9","method":"GET","path":"/owners/{ownerId}/pets/{petId}/visits/new","handler":"VisitController.initNewVisitForm","file":"owner/VisitController.java","group":"Visits","summary":"Create Visit form","desc":"Renders the form to schedule a veterinary visit for a pet. Throws HTTP 500 if petId does not belong to ownerId.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."},{"name":"petId","type":"integer","defaultVal":"1","desc":"Existing pet ID belonging to ownerId."}],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (pets/createOrUpdateVisitForm)"],"rejects":[],"views":["pets/createOrUpdateVisitForm"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/{petId}/visits/new"]},{"id":"ep-10","method":"POST","path":"/owners/{ownerId}/pets/{petId}/visits/new","handler":"VisitController.processNewVisitForm","file":"owner/VisitController.java","group":"Visits","summary":"Schedule a new visit","desc":"Adds a visit record for the pet. Visit date must be strictly after the server's current date (LocalDate.now() in UTC). Redirects (302) to /owners/{ownerId} on success; returns 200 form on error.","responseKind":"302 / HTML","writes":true,"grows":true,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."},{"name":"petId","type":"integer","defaultVal":"1","desc":"Existing pet ID belonging to ownerId."}],"queryParams":[],"formName":"Visit","defaultBody":{"date":"2026-12-05","description":"Annual checkup"},"outcomes":["200 HTML (pets/createOrUpdateVisitForm)","302 → /owners/{ownerId}"],"rejects":[{"field":"date","code":"typeMismatch.visitDate","when":"visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())"}],"views":["pets/createOrUpdateVisitForm"],"redirects":["/owners/{ownerId}"],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/{petId}/visits/new","POST /owners/{ownerId}/pets/{petId}/visits/new"]},{"id":"ep-11","method":"GET","path":"/owners/{ownerId}/pets/new","handler":"PetController.initCreationForm","file":"owner/PetController.java","group":"Pets","summary":"Create Pet form","desc":"Renders the form to add a new pet under the specified owner.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."}],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (pets/createOrUpdatePetForm)"],"rejects":[],"views":["pets/createOrUpdatePetForm"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/new"]},{"id":"ep-12","method":"POST","path":"/owners/{ownerId}/pets/new","handler":"PetController.processCreationForm","file":"owner/PetController.java","group":"Pets","summary":"Add a pet to an owner","desc":"Validates via Bean Validation and PetValidator. Pet name must be unique (case-insensitive) within the same owner, birthDate cannot be in the future, and type must be a valid PetType name. Redirects (302) to /owners/{ownerId} on success; returns 200 form on error.","responseKind":"302 / HTML","writes":true,"grows":true,"excluded":false,"pathParams":[{"name":"ownerId","type":"integer","defaultVal":"1","desc":"Existing owner ID."}],"queryParams":[],"formName":"Pet","defaultBody":{"name":"Milo","birthDate":"2020-01-01","type":"cat"},"outcomes":["200 HTML (pets/createOrUpdatePetForm)","302 → /owners/{ownerId}"],"rejects":[{"field":"name","code":"duplicate","when":"StringUtils.hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null"},{"field":"birthDate","code":"typeMismatch.birthDate","when":"pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)"},{"field":"name","code":"duplicate","when":"DataIntegrityViolationException caught"}],"views":["pets/createOrUpdatePetForm"],"redirects":["/owners/{ownerId}"],"navPath":["GET /","GET /owners/find","GET /owners","GET /owners/{ownerId}","GET /owners/{ownerId}/pets/new","POST /owners/{ownerId}/pets/new"]},{"id":"ep-13","method":"GET","path":"/owners/find","handler":"OwnerController.initFindForm","file":"owner/OwnerController.java","group":"Owners","summary":"Find Owners search form","desc":"Renders the owner search page allowing lookup by last name prefix and linking to the New Owner form.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (owners/findOwners)"],"rejects":[],"views":["owners/findOwners"],"redirects":[],"navPath":["GET /","GET /owners/find"]},{"id":"ep-14","method":"GET","path":"/owners/new","handler":"OwnerController.initCreationForm","file":"owner/OwnerController.java","group":"Owners","summary":"Create Owner form","desc":"Renders an empty Owner creation form.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 HTML (owners/createOrUpdateOwnerForm)"],"rejects":[],"views":["owners/createOrUpdateOwnerForm"],"redirects":[],"navPath":["GET /","GET /owners/find","GET /owners/new"]},{"id":"ep-15","method":"POST","path":"/owners/new","handler":"OwnerController.processCreationForm","file":"owner/OwnerController.java","group":"Owners","summary":"Create a new owner","desc":"Validates and persists a new Owner record. On success, redirects (302) to the newly created /owners/{id}. On validation failure, returns HTTP 200 re-rendering the form with field errors (does not return 4xx).","responseKind":"302 / HTML","writes":true,"grows":true,"excluded":false,"pathParams":[],"queryParams":[],"formName":"Owner","defaultBody":{"firstName":"An","lastName":"Nguyen","address":"1 Le Loi","city":"Ha Noi","telephone":"0912345678"},"outcomes":["200 HTML (owners/createOrUpdateOwnerForm)","302 → /owners/ + owner.getId()"],"rejects":[],"views":["owners/createOrUpdateOwnerForm"],"redirects":["/owners/{id}"],"navPath":["GET /","GET /owners/find","GET /owners/new","POST /owners/new"]},{"id":"ep-16","method":"GET","path":"/vets","handler":"VetController.showResourcesVetList","file":"vet/VetController.java","group":"Vets","summary":"Veterinarians list (JSON)","desc":"Returns all veterinarians and their specialties as JSON (@ResponseBody), backed by @Cacheable(\"vets\"). Not linked from UI templates.","responseKind":"JSON","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 JSON"],"rejects":[],"views":[],"redirects":[],"navPath":[]},{"id":"ep-17","method":"GET","path":"/vets.html","handler":"VetController.showVetList","file":"vet/VetController.java","group":"Vets","summary":"Veterinarians list (HTML, paginated)","desc":"Renders a paginated HTML table of veterinarians and their specialties (5 per page), backed by @Cacheable(\"vets\"). Redirects out-of-range page back to page 1.","responseKind":"HTML","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[{"name":"page","type":"integer","defaultVal":"1","desc":"1-based page number (5 vets per page)."}],"formName":null,"defaultBody":null,"outcomes":["302 → /vets.html","200 HTML (vets/vetList)"],"rejects":[],"views":["vets/vetList"],"redirects":["/vets.html"],"navPath":["GET /","GET /vets.html"]},{"id":"ep-health","method":"GET","path":"/actuator/health","handler":"Spring Boot Actuator","file":"spring-boot-starter-actuator","group":"Welcome & Diagnostics","summary":"Application health check","desc":"Built-in Spring Boot Actuator health probe returning {\"status\":\"UP\"} when the application and H2 datasource are ready.","responseKind":"JSON","writes":false,"grows":false,"excluded":false,"pathParams":[],"queryParams":[],"formName":null,"defaultBody":null,"outcomes":["200 JSON ({\"status\":\"UP\"})"],"rejects":[],"views":[],"redirects":[],"navPath":[]}],"forms":{"Owner":[{"field":"address","type":"String","declaredIn":"Owner","rules":["@NotBlank","@Size(max = 255)"]},{"field":"city","type":"String","declaredIn":"Owner","rules":["@NotBlank","@Size(max = 80)"]},{"field":"telephone","type":"String","declaredIn":"Owner","rules":["@NotBlank","@Pattern(regexp = \"\\\\d{10}\")"]},{"field":"firstName","type":"String","declaredIn":"Person","rules":["@Size(max = 30)","@NotBlank"]},{"field":"lastName","type":"String","declaredIn":"Person","rules":["@Size(max = 30)","@NotBlank"]}],"Pet":[{"field":"birthDate","type":"LocalDate","declaredIn":"Pet","rules":["@DateTimeFormat(pattern = \"yyyy-MM-dd\")"]},{"field":"type","type":"PetType","declaredIn":"Pet","rules":[]},{"field":"name","type":"String","declaredIn":"NamedEntity","rules":["@NotBlank"]}],"Visit":[{"field":"date","type":"LocalDate","declaredIn":"Visit","rules":["@DateTimeFormat(pattern = \"yyyy-MM-dd\")"]},{"field":"description","type":"String","declaredIn":"Visit","rules":["@NotBlank","@Size(max = 255)"]}]},"validators":[{"validator":"PetValidator","rules":[{"field":"name","code":"required","when":"!StringUtils.hasText(name)"},{"field":"name","code":"size","when":"name.length() > MAX_NAME_LENGTH"},{"field":"type","code":"required","when":"pet.isNew() && pet.getType() == null"},{"field":"birthDate","code":"required","when":"pet.getBirthDate() == null"}],"maxName":"30"}],"formatters":[{"formatter":"PetTypeFormatter","type":"PetType","parseBy":"tên (name)"}],"data":{"owners":[{"id":1,"name":"George Franklin","lastName":"Franklin","city":"Madison","petIds":[1]},{"id":2,"name":"Betty Davis","lastName":"Davis","city":"Sun Prairie","petIds":[2]},{"id":3,"name":"Eduardo Rodriquez","lastName":"Rodriquez","city":"McFarland","petIds":[3,4]},{"id":4,"name":"Harold Davis","lastName":"Davis","city":"Windsor","petIds":[5]},{"id":5,"name":"Peter McTavish","lastName":"McTavish","city":"Madison","petIds":[6]},{"id":6,"name":"Jean Coleman","lastName":"Coleman","city":"Monona","petIds":[7,8]},{"id":7,"name":"Jeff Black","lastName":"Black","city":"Monona","petIds":[9]},{"id":8,"name":"Maria Escobito","lastName":"Escobito","city":"Madison","petIds":[10]},{"id":9,"name":"David Schroeder","lastName":"Schroeder","city":"Madison","petIds":[11]},{"id":10,"name":"Carlos Estaban","lastName":"Estaban","city":"Waunakee","petIds":[12,13]}],"pets":[{"id":1,"name":"Leo","type":"cat","birthDate":"2010-09-07","ownerId":1,"visits":0},{"id":2,"name":"Basil","type":"hamster","birthDate":"2012-08-06","ownerId":2,"visits":0},{"id":3,"name":"Rosy","type":"dog","birthDate":"2011-04-17","ownerId":3,"visits":0},{"id":4,"name":"Jewel","type":"dog","birthDate":"2010-03-07","ownerId":3,"visits":0},{"id":5,"name":"Iggy","type":"lizard","birthDate":"2010-11-30","ownerId":4,"visits":0},{"id":6,"name":"George","type":"snake","birthDate":"2010-01-20","ownerId":5,"visits":0},{"id":7,"name":"Samantha","type":"cat","birthDate":"2012-09-04","ownerId":6,"visits":2},{"id":8,"name":"Max","type":"cat","birthDate":"2012-09-04","ownerId":6,"visits":2},{"id":9,"name":"Lucky","type":"bird","birthDate":"2011-08-06","ownerId":7,"visits":0},{"id":10,"name":"Mulligan","type":"dog","birthDate":"2007-02-24","ownerId":8,"visits":0},{"id":11,"name":"Freddy","type":"bird","birthDate":"2010-03-09","ownerId":9,"visits":0},{"id":12,"name":"Lucky","type":"dog","birthDate":"2010-06-24","ownerId":10,"visits":0},{"id":13,"name":"Sly","type":"cat","birthDate":"2012-06-08","ownerId":10,"visits":0}],"vets":[{"id":1,"name":"James Carter","specialties":[]},{"id":2,"name":"Helen Leary","specialties":["radiology"]},{"id":3,"name":"Linda Douglas","specialties":["surgery","dentistry"]},{"id":4,"name":"Rafael Ortega","specialties":["surgery"]},{"id":5,"name":"Henry Stevens","specialties":["radiology"]},{"id":6,"name":"Sharon Jenkins","specialties":[]}],"types":["cat","dog","lizard","snake","bird","hamster"],"visits":4,"byLastName":{"Franklin":[1],"Davis":[2,4],"Rodriquez":[3],"McTavish":[5],"Coleman":[6],"Black":[7],"Escobito":[8],"Schroeder":[9],"Estaban":[10]},"pairs":[[1,1],[2,2],[3,3],[3,4],[4,5],[5,6],[6,7],[6,8],[7,9],[8,10],[9,11],[10,12],[10,13]]},"edges":[{"from":"GET /","to":"GET /owners/find","kind":"menu"},{"from":"GET /","to":"GET /vets.html","kind":"menu"},{"from":"GET /","to":"GET /oups","kind":"menu"},{"from":"GET /owners","to":"GET /owners/new","kind":"link"},{"from":"GET /owners","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners","to":"GET /oups","kind":"menu"},{"from":"GET /owners","to":"GET /owners/{ownerId}","kind":"link, redirect"},{"from":"GET /owners/{ownerId}","to":"GET /owners/{ownerId}/edit","kind":"link"},{"from":"GET /owners/{ownerId}","to":"GET /owners/{ownerId}/pets/new","kind":"link"},{"from":"GET /owners/{ownerId}","to":"GET /owners/{ownerId}/pets/{petId}/edit","kind":"link"},{"from":"GET /owners/{ownerId}","to":"GET /owners/{ownerId}/pets/{petId}/visits/new","kind":"link"},{"from":"GET /owners/{ownerId}","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/{ownerId}","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/{ownerId}","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/{ownerId}","to":"GET /oups","kind":"menu"},{"from":"GET /owners/{ownerId}/edit","to":"POST /owners/{ownerId}/edit","kind":"form submit"},{"from":"GET /owners/{ownerId}/edit","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/{ownerId}/edit","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/{ownerId}/edit","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/{ownerId}/edit","to":"GET /oups","kind":"menu"},{"from":"POST /owners/{ownerId}/edit","to":"GET /owners/{ownerId}/edit","kind":"302 redirect after submit"},{"from":"POST /owners/{ownerId}/edit","to":"GET /owners/{ownerId}","kind":"302 redirect after submit"},{"from":"GET /owners/{ownerId}/pets/{petId}/edit","to":"POST /owners/{ownerId}/pets/{petId}/edit","kind":"form submit"},{"from":"GET /owners/{ownerId}/pets/{petId}/edit","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/edit","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/edit","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/edit","to":"GET /oups","kind":"menu"},{"from":"POST /owners/{ownerId}/pets/{petId}/edit","to":"GET /owners/{ownerId}","kind":"302 redirect after submit"},{"from":"GET /owners/{ownerId}/pets/{petId}/visits/new","to":"POST /owners/{ownerId}/pets/{petId}/visits/new","kind":"form submit"},{"from":"GET /owners/{ownerId}/pets/{petId}/visits/new","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/visits/new","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/visits/new","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/{petId}/visits/new","to":"GET /oups","kind":"menu"},{"from":"POST /owners/{ownerId}/pets/{petId}/visits/new","to":"GET /owners/{ownerId}","kind":"302 redirect after submit"},{"from":"GET /owners/{ownerId}/pets/new","to":"POST /owners/{ownerId}/pets/new","kind":"form submit"},{"from":"GET /owners/{ownerId}/pets/new","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/{ownerId}/pets/new","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/new","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/{ownerId}/pets/new","to":"GET /oups","kind":"menu"},{"from":"POST /owners/{ownerId}/pets/new","to":"GET /owners/{ownerId}","kind":"302 redirect after submit"},{"from":"GET /owners/find","to":"GET /owners/new","kind":"link"},{"from":"GET /owners/find","to":"GET /owners","kind":"search form"},{"from":"GET /owners/find","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/find","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/find","to":"GET /oups","kind":"menu"},{"from":"GET /owners/new","to":"POST /owners/new","kind":"form submit"},{"from":"GET /owners/new","to":"GET /","kind":"link, navbar menu"},{"from":"GET /owners/new","to":"GET /owners/find","kind":"menu"},{"from":"GET /owners/new","to":"GET /vets.html","kind":"menu"},{"from":"GET /owners/new","to":"GET /oups","kind":"menu"},{"from":"POST /owners/new","to":"GET /owners/{ownerId}","kind":"302 redirect after submit"},{"from":"GET /vets.html","to":"GET /","kind":"link, navbar menu"},{"from":"GET /vets.html","to":"GET /owners/find","kind":"menu"},{"from":"GET /vets.html","to":"GET /oups","kind":"menu"}]};
+
+const GROUPS = ['Welcome & Diagnostics', 'Owners', 'Pets', 'Visits', 'Vets'];
+let activeMethod = 'ALL';
+let searchTerm = '';
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function getBaseUrl() {
+  return (document.getElementById('baseUrlInput').value || 'http://localhost:8080').replace(/\/+$/, '');
+}
+
+function renderSidebar() {
+  const nav = document.getElementById('sidebarNav');
+  let html = '';
+  GROUPS.forEach(group => {
+    const items = DOC.routes.filter(r => r.group === group && matchesFilter(r));
+    if (!items.length) return;
+    html += '<div class="nav-group"><div class="nav-group-title">' + esc(group) + '</div>';
+    items.forEach(r => {
+      html += '<a class="nav-item" href="#' + r.id + '" onclick="openRoute(\'' + r.id + '\')">'
+        + '<span class="m ' + r.method + '">' + r.method + '</span>'
+        + '<span class="p" title="' + esc(r.path) + '">' + esc(r.path) + '</span>'
+        + '</a>';
+    });
+    html += '</div>';
+  });
+  html += '<div class="nav-group"><div class="nav-group-title">Reference</div>'
+    + '<a class="nav-item" href="#sec-schemas"><span class="p">Form Schemas (Owner, Pet, Visit)</span></a>'
+    + '<a class="nav-item" href="#sec-seed"><span class="p">Seed Data (data.sql)</span></a>'
+    + '<a class="nav-item" href="#sec-flows"><span class="p">Navigation Flows</span></a>'
+    + '</div>';
+  nav.innerHTML = html;
+}
+
+function matchesFilter(r) {
+  if (activeMethod !== 'ALL' && r.method !== activeMethod) return false;
+  if (!searchTerm) return true;
+  const q = searchTerm.toLowerCase();
+  return [r.path, r.method, r.summary, r.desc, r.handler, r.group, r.formName || ''].some(v => v.toLowerCase().includes(q));
+}
+
+function renderOutcomeRow(o) {
+  let cls = 's200';
+  if (o.startsWith('302')) cls = 's302';
+  else if (o.includes('500') || o.includes('RuntimeException')) cls = 's500';
+  const code = o.startsWith('302') ? '302' : (o.includes('500') || o.includes('RuntimeException')) ? '500' : '200';
+  return '<tr><td><span class="status-chip ' + cls + '">' + code + '</span></td><td><code>' + esc(o) + '</code></td></tr>';
+}
+
+function buildCurl(r) {
+  const base = getBaseUrl();
+  let resolvedPath = r.path;
+  const card = document.getElementById(r.id);
+  const pathVars = {};
+  const queryVals = {};
+  const bodyVals = {};
+  if (card) {
+    card.querySelectorAll('[data-kind="path"]').forEach(inp => { pathVars[inp.dataset.name] = inp.value; });
+    card.querySelectorAll('[data-kind="query"]').forEach(inp => { queryVals[inp.dataset.name] = inp.value; });
+    card.querySelectorAll('[data-kind="body"]').forEach(inp => { bodyVals[inp.dataset.name] = inp.value; });
+  } else {
+    r.pathParams.forEach(p => { pathVars[p.name] = p.defaultVal; });
+    r.queryParams.forEach(p => { queryVals[p.name] = p.defaultVal; });
+    if (r.defaultBody) Object.assign(bodyVals, r.defaultBody);
+  }
+  Object.entries(pathVars).forEach(([k, v]) => {
+    resolvedPath = resolvedPath.replace('{' + k + '}', encodeURIComponent(v || '1'));
+  });
+  const qp = Object.entries(queryVals)
+    .filter(([_, v]) => v !== undefined && v !== '')
+    .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v));
+  if (r.path === '/owners' && !qp.some(x => x.startsWith('lastName='))) {
+    qp.unshift('lastName=' + encodeURIComponent(queryVals.lastName ?? ''));
+  }
+  const fullUrl = base + resolvedPath + (qp.length ? '?' + qp.join('&') : '');
+  if (r.method === 'POST') {
+    const formStr = Object.entries(bodyVals).map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v)).join('&');
+    return 'curl -i -X POST "' + fullUrl + '" \\\n  -H "Content-Type: application/x-www-form-urlencoded" \\\n  -d "' + formStr + '"';
+  }
+  return 'curl -i "' + fullUrl + '"';
+}
+
+function updateCurl(id) {
+  const r = DOC.routes.find(x => x.id === id);
+  const pre = document.getElementById('curl-' + id);
+  if (r && pre) pre.textContent = buildCurl(r);
+}
+
+function renderEndpoints() {
+  const container = document.getElementById('endpointsContainer');
+  let html = '';
+  GROUPS.forEach(group => {
+    const items = DOC.routes.filter(r => r.group === group && matchesFilter(r));
+    if (!items.length) return;
+    html += '<h2 class="section-heading">' + esc(group) + ' <span class="tag-pill">' + items.length + ' routes</span></h2>';
+    items.forEach(r => {
+      const formFields = r.formName ? (DOC.forms[r.formName] || []) : [];
+      const validatorRules = r.formName === 'Pet' ? (DOC.validators.find(v => v.validator === 'PetValidator')?.rules || []) : [];
+      html += '<article class="ep-card ' + r.method + '" id="' + r.id + '">'
+        + '<div class="ep-head" onclick="toggleRoute(\'' + r.id + '\')">'
+        + '<span class="method-pill ' + r.method + '">' + r.method + '</span>'
+        + '<span class="ep-path">' + esc(r.path) + '</span>'
+        + '<span class="ep-summary">' + esc(r.summary) + '</span>'
+        + (r.writes ? '<span class="tag-pill write">Writes DB</span>' : '')
+        + (r.excluded ? '<span class="tag-pill err">Error Demo</span>' : '')
+        + '<span class="tag-pill">' + esc(r.responseKind) + '</span>'
+        + '</div>'
+        + '<div class="ep-body">'
+        + '<div class="ep-meta">Handler: <code>' + esc(r.handler) + '</code> &middot; Source: <code>' + esc(r.file) + '</code></div>'
+        + '<p class="ep-desc">' + esc(r.desc) + '</p>';
+
+      if (r.pathParams.length || r.queryParams.length) {
+        html += '<div class="sub-title">Parameters</div>'
+          + '<table class="doc-table"><thead><tr><th>Name</th><th>In</th><th>Type</th><th>Description</th></tr></thead><tbody>';
+        r.pathParams.forEach(p => {
+          html += '<tr><td><code>' + esc(p.name) + '</code></td><td>path</td><td>' + esc(p.type) + '</td><td>' + esc(p.desc) + '</td></tr>';
+        });
+        r.queryParams.forEach(p => {
+          html += '<tr><td><code>' + esc(p.name) + '</code></td><td>query</td><td>' + esc(p.type) + '</td><td>' + esc(p.desc) + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+
+      if (formFields.length) {
+        html += '<div class="sub-title">Request Body (<code>application/x-www-form-urlencoded</code> &mdash; Form: <code>' + esc(r.formName) + '</code>)</div>'
+          + '<table class="doc-table"><thead><tr><th>Field</th><th>Type</th><th>Validation Rules</th></tr></thead><tbody>';
+        formFields.forEach(f => {
+          const extra = validatorRules.filter(v => v.field === f.field).map(v => 'PetValidator.' + v.code + ' (' + v.when + ')');
+          const rej = r.rejects.filter(x => x.field === f.field).map(x => 'Controller.' + x.code + ' (' + x.when + ')');
+          const allRules = [...f.rules, ...extra, ...rej];
+          html += '<tr><td><code>' + esc(f.field) + '</code></td><td><code>' + esc(f.type) + '</code></td><td>'
+            + (allRules.length ? allRules.map(x => '<code>' + esc(x) + '</code>').join(' ') : '<span style="color:var(--muted);">None</span>')
+            + '</td></tr>';
+        });
+        html += '</tbody></table>'
+          + '<div class="callout">Note: Invalid form submissions return <strong>HTTP 200</strong> with the HTML form re-rendered and error messages inline (not HTTP 400). Successful submissions return <strong>HTTP 302</strong> redirect.</div>';
+      }
+
+      html += '<div class="sub-title">Responses</div>'
+        + '<table class="doc-table"><thead><tr><th style="width:90px;">Status</th><th>Outcome / Target</th></tr></thead><tbody>'
+        + r.outcomes.map(renderOutcomeRow).join('')
+        + (r.pathParams.length ? '<tr><td><span class="status-chip s500">500</span></td><td><code>IllegalArgumentException</code> when ID does not exist or pet does not belong to owner</td></tr>' : '')
+        + '</tbody></table>';
+
+      if (r.navPath && r.navPath.length) {
+        html += '<div class="flow-path">UI Path: ' + r.navPath.map(esc).join(' &rarr; ') + '</div>';
+      }
+
+      const hasInputs = r.pathParams.length || r.queryParams.length || r.defaultBody;
+      html += '<div class="try-box">';
+      if (hasInputs) {
+        html += '<div class="try-inputs">';
+        r.pathParams.forEach(p => {
+          html += '<div class="try-field"><label>path: ' + esc(p.name) + '</label>'
+            + '<input data-kind="path" data-name="' + esc(p.name) + '" value="' + esc(p.defaultVal) + '" oninput="updateCurl(\'' + r.id + '\')"></div>';
+        });
+        r.queryParams.forEach(p => {
+          html += '<div class="try-field"><label>query: ' + esc(p.name) + '</label>'
+            + '<input data-kind="query" data-name="' + esc(p.name) + '" value="' + esc(p.defaultVal) + '" oninput="updateCurl(\'' + r.id + '\')"></div>';
+        });
+        if (r.defaultBody) {
+          Object.entries(r.defaultBody).forEach(([k, v]) => {
+            html += '<div class="try-field"><label>form: ' + esc(k) + '</label>'
+              + '<input data-kind="body" data-name="' + esc(k) + '" value="' + esc(v) + '" oninput="updateCurl(\'' + r.id + '\')"></div>';
+          });
+        }
+        html += '</div>';
+      }
+      html += '<pre class="curl-pre" id="curl-' + r.id + '">' + esc(buildCurl(r)) + '</pre>'
+        + '<div class="try-actions">'
+        + '<button class="btn-sm btn-primary" onclick="sendLive(\'' + r.id + '\')">Send Request</button>'
+        + '<button class="btn-sm" onclick="copyCurl(\'' + r.id + '\', this)">Copy cURL</button>'
+        + '</div>'
+        + '<div class="try-result" id="res-' + r.id + '"></div>'
+        + '</div>';
+
+      html += '</div></article>';
+    });
+  });
+  container.innerHTML = html || '<p style="color:var(--muted);">No endpoints match the current filter.</p>';
+}
+
+function renderSchemas() {
+  const el = document.getElementById('schemasContainer');
+  let html = '';
+  Object.entries(DOC.forms).forEach(([name, fields]) => {
+    html += '<div class="card-panel"><h3 style="margin:0 0 8px;">' + esc(name) + '</h3>'
+      + '<table class="doc-table"><thead><tr><th>Field</th><th>Java Type</th><th>Declared In</th><th>Constraints</th></tr></thead><tbody>';
+    fields.forEach(f => {
+      html += '<tr><td><code>' + esc(f.field) + '</code></td><td><code>' + esc(f.type) + '</code></td><td>' + esc(f.declaredIn) + '</td><td>'
+        + (f.rules.length ? f.rules.map(r => '<code>' + esc(r) + '</code>').join(' ') : 'See PetValidator')
+        + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    if (name === 'Pet') {
+      html += '<p style="margin:6px 0 0;font-size:13px;color:var(--muted);">Allowed <code>type</code> values (<code>PetTypeFormatter</code>): '
+        + DOC.data.types.map(t => '<code>' + esc(t) + '</code>').join(', ')
+        + '. Max name length: <code>30</code>; unique per owner; <code>birthDate</code> cannot be in the future.</p>';
+    }
+    if (name === 'Visit') {
+      html += '<p style="margin:6px 0 0;font-size:13px;color:var(--muted);"><code>date</code> must be strictly after today (server UTC clock).</p>';
+    }
+    html += '</div>';
+  });
+  el.innerHTML = html;
+}
+
+function renderSeedData() {
+  const el = document.getElementById('seedContainer');
+  let html = '<div class="card-panel"><h3 style="margin:0 0 8px;">Owners &amp; Pets</h3>'
+    + '<table class="doc-table"><thead><tr><th>ownerId</th><th>Name</th><th>City</th><th>Pets (petId: name / type / birthDate / visits)</th></tr></thead><tbody>';
+  DOC.data.owners.forEach(o => {
+    const pets = DOC.data.pets.filter(p => p.ownerId === o.id)
+      .map(p => '<code>' + p.id + '</code>: ' + esc(p.name) + ' (' + esc(p.type) + ', ' + p.birthDate + ', ' + p.visits + ' visits)')
+      .join('<br>');
+    html += '<tr><td><code>' + o.id + '</code></td><td>' + esc(o.name) + '</td><td>' + esc(o.city) + '</td><td>' + pets + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+
+  html += '<div class="card-panel"><h3 style="margin:0 0 8px;">Veterinarians</h3>'
+    + '<table class="doc-table"><thead><tr><th>id</th><th>Name</th><th>Specialties</th></tr></thead><tbody>';
+  DOC.data.vets.forEach(v => {
+    html += '<tr><td><code>' + v.id + '</code></td><td>' + esc(v.name) + '</td><td>'
+      + (v.specialties.length ? v.specialties.map(s => '<code>' + esc(s) + '</code>').join(' ') : '<span style="color:var(--muted);">none</span>')
+      + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+function renderFlows() {
+  const el = document.getElementById('flowsContainer');
+  let html = '<div class="card-panel"><table class="doc-table"><thead><tr><th>From</th><th>To</th><th>Mechanism</th></tr></thead><tbody>';
+  DOC.edges.forEach(e => {
+    html += '<tr><td><code>' + esc(e.from) + '</code></td><td><code>' + esc(e.to) + '</code></td><td>' + esc(e.kind) + '</td></tr>';
+  });
+  html += '</tbody></table></div>';
+  el.innerHTML = html;
+}
+
+function toggleRoute(id) {
+  document.getElementById(id)?.classList.toggle('open');
+}
+function openRoute(id) {
+  document.getElementById(id)?.classList.add('open');
+}
+
+function copyCurl(id, btn) {
+  const txt = document.getElementById('curl-' + id)?.textContent || '';
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  });
+}
+
+async function sendLive(id) {
+  const r = DOC.routes.find(x => x.id === id);
+  const resBox = document.getElementById('res-' + id);
+  const card = document.getElementById(id);
+  resBox.style.display = 'block';
+  resBox.textContent = 'Sending...';
+  const base = getBaseUrl();
+  let resolvedPath = r.path;
+  card.querySelectorAll('[data-kind="path"]').forEach(inp => {
+    resolvedPath = resolvedPath.replace('{' + inp.dataset.name + '}', encodeURIComponent(inp.value || '1'));
+  });
+  const qp = [];
+  card.querySelectorAll('[data-kind="query"]').forEach(inp => {
+    if (inp.value !== '' || (r.path === '/owners' && inp.dataset.name === 'lastName')) {
+      qp.push(encodeURIComponent(inp.dataset.name) + '=' + encodeURIComponent(inp.value));
+    }
+  });
+  const url = base + resolvedPath + (qp.length ? '?' + qp.join('&') : '');
+  const opts = { method: r.method, redirect: 'manual' };
+  if (r.method === 'POST') {
+    const body = new URLSearchParams();
+    card.querySelectorAll('[data-kind="body"]').forEach(inp => body.append(inp.dataset.name, inp.value));
+    opts.headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    opts.body = body.toString();
+  }
+  const t0 = performance.now();
+  try {
+    const resp = await fetch(url, opts);
+    const ms = (performance.now() - t0).toFixed(1);
+    if (resp.type === 'opaqueredirect') {
+      resBox.textContent = 'HTTP 3xx Redirect (opaqueredirect from browser fetch) in ' + ms + ' ms\nUse curl -i above to inspect the exact Location header.';
+      return;
+    }
+    const text = await resp.text();
+    resBox.textContent = 'HTTP ' + resp.status + ' ' + resp.statusText + ' (' + ms + ' ms)\n'
+      + 'Content-Type: ' + (resp.headers.get('content-type') || 'n/a') + '\n\n'
+      + text.slice(0, 1200) + (text.length > 1200 ? '\n... (truncated)' : '');
+  } catch (err) {
+    resBox.textContent = 'Request failed: ' + err.message + '\nMake sure PetClinic is running at ' + base + ' (or run the curl command above in terminal if browser CORS blocks cross-origin fetch).';
+  }
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchTerm = e.target.value.trim();
+  renderSidebar();
+  renderEndpoints();
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeMethod = btn.dataset.method;
+    renderSidebar();
+    renderEndpoints();
+  });
+});
+
+document.getElementById('baseUrlInput').addEventListener('input', () => {
+  DOC.routes.forEach(r => updateCurl(r.id));
+});
+
+document.getElementById('expandAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.ep-card').forEach(c => c.classList.add('open'));
+});
+document.getElementById('collapseAllBtn').addEventListener('click', () => {
+  document.querySelectorAll('.ep-card').forEach(c => c.classList.remove('open'));
+});
+
+renderSidebar();
+renderEndpoints();
+renderSchemas();
+renderSeedData();
+renderFlows();
+if (DOC.routes.length) openRoute(DOC.routes[0].id);
+
+</script>
+</body>
+</html>
