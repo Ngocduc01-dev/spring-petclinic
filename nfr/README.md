@@ -11,7 +11,8 @@ nfr/
   monitoring/             cấu hình Prometheus + Pushgateway + 3 Grafana dashboard (k6-live, http-latency, vegeta-live)
   docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Pushgateway (:9091), Prometheus (:9090) & Grafana (:3000)
   docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
-  tools/                  script đo nền, OP-1, Vegeta, chấm và bộ demo tools/demo/{k6,vegeta}/ + run_demo.ps1
+  tests/                  5 thư mục bài test chính thức (01_baseline..05_nfr02_step), mỗi bài gồm k6 + Vegeta + README + logs/
+  tools/                  script đo nền, OP-1, Vegeta, chấm và run_demo.ps1
   context/                ngữ cảnh trích từ mã nguồn & /actuator/mappings
   operations/             17 file mô tả chi tiết từng endpoint
   prompts/                prompt chung (Phase 4)

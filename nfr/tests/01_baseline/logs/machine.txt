@@ -1,0 +1,5 @@
+date: 2026-11-28T02:21:54+07:00
+12th Gen Intel(R) Core(TM) i5-12500H
+15.7 GB RAM
+Docker 29.8.0, VM: 16 CPU, 8185057280 bytes
+Docker Compose version v5.5.1

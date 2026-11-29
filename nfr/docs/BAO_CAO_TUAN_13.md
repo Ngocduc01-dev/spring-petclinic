@@ -307,19 +307,20 @@ Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring 
 
 Repo: [https://github.com/Ngocduc01-dev/spring-petclinic](https://github.com/Ngocduc01-dev/spring-petclinic) (nhánh `nfr-phase1-3`, thư mục `nfr/`).
 
-| Đường dẫn                                                       | Nội dung                                                                        |
-| :-------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| `spec/NFR-PERF.md`                                              | Bản đặc tả `NFR-PERF-01` và `NFR-PERF-02`                                       |
-| `docker-compose.yml`, `docker/`                                 | Cấu hình container và giới hạn tài nguyên cho PetClinic, k6 và Vegeta           |
-| `tools/context.mjs`, `tools/ops.mjs`, `tools/operations.mjs`    | Script tự quét endpoint, dữ liệu form và đường đi giữa các trang                |
-| `operations/`                                                   | Chi tiết từng endpoint                                                          |
-| `tools/op1.js`, `tools/run_op1.sh`                              | Kịch bản k6 theo `OP-1` và script chạy 4 bài × 3 lần                            |
-| `tools/vegeta.mjs`                                              | Kịch bản chạy đối chứng bằng Vegeta                                             |
-| `tools/grade.mjs`                                               | Script tổng hợp số liệu và tự động chấm mức đạt                                 |
-| `tools/demo_live.sh`, `tools/demo_live.ps1`, `monitoring/`      | Stack `Prometheus + Grafana` và script demo trực tiếp (`1 VU / 120 s` & `OP-1`) |
-| `docs/endpoints.html`, `docs/swagger.html`, `docs/openapi.json` | Tài liệu 18 endpoint, schema form và dữ liệu mẫu mở trực tiếp trên web          |
-| `HUONG_DAN_DO.md`, `HUONG_DAN_DEMO.md`                          | Hướng dẫn đo đầy đủ trên `.wslconfig` và hướng dẫn demo `≤ 5 phút`              |
-| `runs/`, `results/duc/`                                         | Kết quả đo nền, đo thô k6 + Vegeta trên cấu hình chuẩn `4 CPU / 8 GB`           |
+| Đường dẫn                                                       | Nội dung                                                                                                                   |
+| :-------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `spec/NFR-PERF.md`                                              | Bản đặc tả `NFR-PERF-01` và `NFR-PERF-02`                                                                                  |
+| `docker-compose.yml`, `docker/`                                 | Cấu hình container và giới hạn tài nguyên cho PetClinic, k6 và Vegeta                                                      |
+| `tools/context.mjs`, `tools/ops.mjs`, `tools/operations.mjs`    | Script tự quét endpoint, dữ liệu form và đường đi giữa các trang                                                           |
+| `operations/`                                                   | Chi tiết từng endpoint                                                                                                     |
+| `tools/op1.js`, `tools/run_op1.sh`                              | Kịch bản k6 theo `OP-1` và script chạy 4 bài × 3 lần                                                                       |
+| `tools/vegeta.mjs`                                              | Kịch bản chạy đối chứng bằng Vegeta                                                                                        |
+| `tools/grade.mjs`                                               | Script tổng hợp số liệu và tự động chấm mức đạt                                                                            |
+| `tests/`                                                        | 5 thư mục bài đo chính thức (`01_baseline`–`05_nfr02_step`), mỗi bài gồm `*.k6.js`, `*.vegeta.mjs`, `README.md` và `logs/` |
+| `tools/run_demo.ps1`, `monitoring/`                             | Stack `Prometheus + Pushgateway + Grafana` (3 live dashboards) và script chạy demo cho 5 bài test                          |
+| `docs/endpoints.html`, `docs/swagger.html`, `docs/openapi.json` | Tài liệu 18 endpoint, schema form và dữ liệu mẫu mở trực tiếp trên web                                                     |
+| `HUONG_DAN_DO.md`, `HUONG_DAN_DEMO.md`                          | Hướng dẫn đo đầy đủ trên `.wslconfig` và hướng dẫn demo `≤ 5 phút`                                                         |
+| `runs/`, `results/duc/`                                         | Kết quả đo nền, đo thô k6 + Vegeta trên cấu hình chuẩn `4 CPU / 8 GB`                                                      |
 
 ## Phụ lục C. Danh sách endpoint của PetClinic
 
