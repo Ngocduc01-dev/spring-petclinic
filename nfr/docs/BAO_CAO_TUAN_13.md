@@ -15,7 +15,7 @@ Nhóm kết hợp hai chuẩn quốc tế để vừa chọn đúng thứ cần 
 | **ISO/IEC 25010:2023**      | Chọn đặc tính chất lượng cần kiểm thử | Chọn mảng *Hiệu năng*: đo tốc độ phản hồi của từng thao tác và sức chịu tải tối đa của hệ thống.                                         |
 | **ISO/IEC/IEEE 29148:2018** | Viết yêu cầu rõ nghĩa, đo kiểm được   | Tránh dùng từ mơ hồ; tách thành từng tiêu chí riêng lẻ, mỗi tiêu chí gắn một đại lượng đo và chạy kiểm tra ở cả tải thường lẫn cao điểm. |
 
-Thay vì chỉ chấm *Đạt* hoặc *Trượt* ở một ngưỡng duy nhất, nhóm trình bày yêu cầu theo mẫu **Planguage** (Gilb, 2005) và quy trình đánh giá phân mức của **ISO/IEC 25040**: mỗi yêu cầu chia thành 4 ngưỡng từ tốt đến xấu (*Vượt mục tiêu*, *Mục tiêu*, *Ngưỡng đạt*, *Giới hạn dùng được*), gắn với cảm nhận thật của người dùng khi thao tác trên trình duyệt (bấm xong thấy ngay, chờ mở trang trong khoảng 1 giây, hay chờ quá 10 giây thì bỏ trang).
+Thay vì chỉ chấm *Đạt* hoặc *Trượt* ở một ngưỡng duy nhất, nhóm trình bày yêu cầu theo mẫu **Planguage** (Gilb, 2005) [5] và quy trình đánh giá phân mức của **ISO/IEC 25040** [4]: mỗi yêu cầu chia thành 4 ngưỡng từ tốt đến xấu (*Vượt mục tiêu – Stretch*, *Mục tiêu – Goal*, *Ngưỡng không đạt – Fail*, *Ngưỡng không dùng được – Survival*), gắn với cảm nhận thật của người dùng [6, 7] (bấm xong thấy ngay, chờ mở trang trong khoảng 1 giây, hay chờ quá 10 giây thì bỏ trang).
 
 ## 3. Các khái niệm chính dùng trong báo cáo
 
