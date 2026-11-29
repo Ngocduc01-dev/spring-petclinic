@@ -101,12 +101,17 @@ const stepRuns = ROUNDS.map((i) => {
     const reqs = m[`http_reqs{stage:${s}}`]?.values.count ?? 0, dropped = m[`dropped_iterations{scenario:${s}}`]?.values.count ?? 0;
     const res = stats('step', i, from + 5, from + 55);
     const k6bad = (res.k6?.cpuMax ?? 0) > 80;
-    const pass = TYPES.every((x) => p95[x] != null && p95[x] < P01.fail) && dropped <= 0.01 * r * 60;
-    return { rate: r, p95, reqs, thr: reqs / 60, dropped, cpu: res.petclinic?.cpuAvg, k6cpu: res.k6?.cpuMax, k6bad, pass };
+    // bậc chưa chạy đủ (k6 bị dừng giữa chừng) thì k6 vẫn ghi p95 = 0 -> phải loại, không coi là qua
+    const enough = reqs + dropped >= 0.9 * r * 60;
+    const pass = enough && TYPES.every((x) => p95[x] != null && p95[x] < P01.fail) && dropped <= 0.01 * r * 60;
+    return { rate: r, p95, reqs, thr: reqs / 60, dropped, cpu: res.petclinic?.cpuAvg, k6cpu: res.k6?.cpuMax, k6bad, enough, pass };
   });
-  let cap = 0;
-  for (const s of st) { if (s.k6bad) break; if (s.pass) cap = s.rate; else break; }
-  return { i, stages: st, capacity: cap };
+  let cap = 0, complete = true;
+  for (const s of st) { if (!s.enough) { complete = false; break; } if (s.k6bad) break; if (s.pass) cap = s.rate; else break; }
+  return { i, stages: st, capacity: cap, complete };
+}).filter((r) => {
+  if (!r.complete) console.warn(`step lần ${r.i}: bị dừng giữa chừng trước khi tìm được bậc hỏng, không tính`);
+  return r.complete;
 }).filter(Boolean);
 md += '\n## NFR-PERF-02 – năng lực (bậc thang 60 → 240, mỗi bậc 60 s)\n\nThang: Survival 55 / Fail 110 / Goal 165 / Stretch 220 yêu cầu/giây. Năng lực = bậc cao nhất (đi từ dưới lên, liên tiếp) mà p95 của T1, T2, T3 đều < 800 ms và bỏ lượt ≤ 1 %.\n\n';
 for (const r of stepRuns) {

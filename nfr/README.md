@@ -1,51 +1,37 @@
-# Kiểm thử phi chức năng: hiệu năng chịu tải của PetClinic
+# Kiểm thử phi chức năng: hiệu năng chịu tải của Spring PetClinic
 
-Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: công cụ lấy dữ kiện và đo, LLM viết yêu cầu và kịch bản, công cụ chấm. Mã nguồn ứng dụng là chính repo này (commit gốc 500158f), thư mục `nfr/` chỉ chứa phần kiểm thử, ko sửa gì code của app.
-
-Tài liệu chính trên Google Docs (tab Phase 1, 2, 3). Ở đây là code, kết quả đo và bản đặc tả.
+Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: công cụ lấy dữ kiện và đo, LLM viết yêu cầu và kịch bản, công cụ chấm. Mã nguồn ứng dụng là chính repo này (commit gốc `500158f`), thư mục `nfr/` chỉ chứa phần kiểm thử, không sửa code của app.
 
 ## Có gì trong này
 
 ```
 nfr/
-  spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, 02 (Planguage, có số và ngưỡng)
-  docs/                   nghiên cứu: chuẩn, công cụ, cách chọn thao tác, kế hoạch
-  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 1 vCPU / 512 MiB
-  docker/                 Dockerfile build app từ gốc repo
-  tools/                  script đo và thu thập ngữ cảnh
-  runs/                   kết quả đo (baseline, step, ops) và prompt đã điền
-  context/                ngữ cảnh công cụ lấy từ code (md cho người đọc, json cho máy)
-  operations/             mỗi thao tác 1 file (giống units/u0001 bên Ceres)
-  prompts/                prompt chung cho LLM (Phase 4)
+  spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, NFR-PERF-02 (v1.3, Planguage)
+  docs/                   nghiên cứu, báo cáo cuối, API docs (endpoints.html, swagger.html, openapi.json) & dashboard.html
+  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 (có cổng 5665 Web Dashboard) & Vegeta 1 vCPU / 512 MiB
+  docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
+  tools/                  script đo nền, đo bậc thang, quét ngữ cảnh (context.mjs), OP-1 (op1.js, run_op1.sh), Vegeta, chấm (grade.mjs), demo_live.sh
+  context/                ngữ cảnh trích từ mã nguồn & /actuator/mappings
+  operations/             17 file mô tả chi tiết từng endpoint
+  prompts/                prompt chung (Phase 4)
+  runs/                   kết quả đo nền (baseline/), đo từng thao tác (ops/), kiểm thử LLM (llm/)
+  results/duc/            bộ kết quả đo chính thức 3 lần đầy đủ (k6 OP-1 + Vegeta) trên máy chuẩn 4 CPU / 8 GB RAM
+  HUONG_DAN_DO.md         hướng dẫn chạy đầy đủ (~3 giờ) trên Windows + Docker
+  HUONG_DAN_DEMO.md       hướng dẫn demo trực tiếp ≤ 5 phút (k6 Web Dashboard + Evidence Dashboard + API Docs)
 ```
 
-Phần Phase 2 của Đức ở gốc repo (`docker/`, `tools/baseline.js`, `runs/`) vẫn giữ nguyên. Bản trong `nfr/` là bản cấu hình chung đã thống nhất (k6 ghim 1.5.0, đo 3 lần, có thao tác ghi).
+## Kết quả chính thức (máy chuẩn 4 luồng CPU / 8 GB RAM, `results/duc/`)
 
-## Chạy lại
+- **Đo nền (1 người dùng, `120 s` sau `60 s` làm nóng):** trung vị `p50 = 2,72 ms`, `p95 = 5,46 ms`, `0` lỗi (`1.170` reqs/lần).
+- **Kiểm thử chuẩn (`20 req/s`, `OP-1`, `300 s`):** trung vị `p95` `T1 = 4,61 ms`, `T2 = 8,83 ms`, `T3 = 5,89 ms`, `0` lỗi.
+- **`NFR-PERF-01` (55 & 110 req/s, ngưỡng đạt `< 800 ms`):** **Đạt mục tiêu — Đạt yêu cầu** (`p95` chậm nhất là `24,70 ms` ở nhóm tìm kiếm `T2` tại `110 req/s`, `0` lỗi).
+- **`NFR-PERF-02` (bậc thang `60 → 240 req/s`):** năng lực `140 / 110 / 140 req/s`, trung vị **`140 req/s`** (≈ `700` người dùng) → **Chấp nhận được (không ổn định 1/3)** — **Đạt yêu cầu**.
+- **Đối chứng `Vegeta 12.13.0` (`20 / 55 / 110 req/s`):** `9/9` lượt `0` lỗi, tỷ lệ `74,3% T1 / 15,2% T2 / 10,5% T3`, chênh `p95` so với `k6 1.5.0` từ `-0,36` đến `+0,73 ms`.
+- **Kiểm tự động kịch bản LLM sinh (Phase 4, `runs/llm/check.md`):** `3/3` lần chạy đạt kiểm tĩnh (cú pháp, mô hình mở, endpoint hợp lệ, không gán ngày cố định, khớp tiêu chí spec).
 
-Cần Docker Desktop, Node 18+, Git Bash (Windows). Máy chuẩn của nhóm: 4 luồng CPU, 8 GB RAM. Chạy trong thư mục `nfr/`:
+## Xem nhanh để demo
 
-```bash
-docker compose build petclinic                         # build image từ gốc repo, khoảng 5 phút lần đầu
-MSYS_NO_PATHCONV=1 bash tools/run_baseline.sh          # Phase 2: đo nền 1 người dùng, 3 lần
-node tools/summarize.mjs baseline                      # -> runs/baseline/result.md
-MSYS_NO_PATHCONV=1 RATES=20,40,80,120,160,200,240 bash tools/run_step.sh   # đo bậc thang
-node tools/summarize.mjs step                          # -> runs/step/result.md
-node tools/context.mjs                                 # Phase 3: đọc code + gửi thử -> context/, runs/prompt.md
-node tools/ops.mjs                                     # Phase 3: chi phí từng thao tác, dữ liệu phình -> runs/ops/
-node tools/context.mjs && node tools/operations.mjs    # ghép số đo vào ngữ cảnh, sinh operations/
-```
-
-Đo theo spec v1.3 (k6 theo OP-1, đối chứng Vegeta, chấm 5 mức): xem `HUONG_DAN_DO.md`.
-
-`tools/nfr.mjs` là bản nháp pipeline cho Phase 4–5 (gọi LLM, chạy kịch bản, chấm), chưa dùng.
-
-## Kết quả tới giờ (máy i5-12500H)
-
-- Đo nền 1 người dùng, 3 lần: p95 5,46 ms, ko lỗi.
-- Đo bậc thang: tới 160 request/s p95 vẫn khoảng 5 ms; 200 request/s thì bão hòa (thông lượng chỉ 170, p95 5,7 s).
-- 17 endpoint, đọc từ code và `/actuator/mappings` khớp nhau. Phân loại 10 đưa vào, 6 có điều kiện, 1 loại. Gửi thử 36 request, mã trả về khớp code 36/36.
-- Thêm 2000 lịch khám cho một thú thì trang chủ nuôi đó từ 4,7 ms lên 27,9 ms (khoảng +11,5 ms mỗi 1000 lịch khám).
-- 1 người dùng gửi liên tiếp ko nghỉ đã dùng hết 1 vCPU (khoảng 194 request/s), Docker hãm CPU, p99 lên 52 ms.
-
-Còn lại: chốt hỗn hợp tải OP-1, cho LLM viết kịch bản (Phase 4), đo và chấm theo spec (Phase 5).
+1. Mở trực tiếp trên trình duyệt:
+   - `nfr/docs/dashboard.html`: dashboard tổng hợp biểu đồ + log từ `runs/baseline/` và `results/duc/`.
+   - `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` (kèm `openapi.json`): tài liệu 18 endpoints & schema.
+2. Demo chạy trực tiếp có **k6 Web Dashboard** (`http://localhost:5665`): xem hướng dẫn tại [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).

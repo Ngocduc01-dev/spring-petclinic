@@ -1,0 +1,9 @@
+{"criteria": [
+{"id": "NFR-PERF-01/T1/55", "metric": "rt_T1", "tags": {"stage": "measure"}, "rate": 55, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-01/T2/55", "metric": "rt_T2", "tags": {"stage": "measure"}, "rate": 55, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-01/T3/55", "metric": "rt_T3", "tags": {"stage": "measure"}, "rate": 55, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-01/T1/110", "metric": "rt_T1", "tags": {"stage": "measure"}, "rate": 110, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-01/T2/110", "metric": "rt_T2", "tags": {"stage": "measure"}, "rate": 110, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-01/T3/110", "metric": "rt_T3", "tags": {"stage": "measure"}, "rate": 110, "stat": "p(95)", "unit": "ms", "better": "lower", "survival": 10000, "fail": 800, "goal": 100, "stretch": 10},
+{"id": "NFR-PERF-02/capacity", "metric": "capacity", "tags": {}, "rate": null, "stat": "max_stable_rate", "unit": "req/s", "better": "higher", "survival": 55, "fail": 110, "goal": 165, "stretch": 220}
+]}
