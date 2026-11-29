@@ -177,16 +177,16 @@
       "gridPos": { "x": 0, "y": 18, "w": 16, "h": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "max_over_time(k6_http_reqs_total{scenario=~\"measure|r.*\"}[$__range])", "format": "table", "instant": true, "refId": "A" },
-        { "expr": "last_over_time(k6_http_req_duration_p95{scenario=~\"measure|r.*\"}[$__range]) * 1000", "format": "table", "instant": true, "refId": "B" }
+        { "expr": "sum by (method, name) (max_over_time(k6_http_reqs_total{scenario=~\"measure|r.*\"}[$__range]))", "format": "table", "instant": true, "refId": "A" },
+        { "expr": "max by (method, name) (last_over_time(k6_http_req_duration_p95{scenario=~\"measure|r.*\"}[$__range])) * 1000", "format": "table", "instant": true, "refId": "B" }
       ],
       "transformations": [
         { "id": "seriesToColumns", "options": { "byField": "name" } },
         {
           "id": "organize",
           "options": {
-            "excludeByName": { "Time 1": true, "Time 2": true, "__name__ 1": true, "__name__ 2": true, "expected_response 1": true, "expected_response 2": true, "proto 1": true, "proto 2": true, "scenario 1": true, "scenario 2": true, "stage 1": true, "stage 2": true, "phase 1": true, "phase 2": true, "url 1": true, "url 2": true, "method 2": true, "status 2": true },
-            "renameByName": { "name": "Endpoint", "method 1": "Method", "status 1": "Status", "Value #A": "Requests", "Value #B": "p95 (ms)" }
+            "excludeByName": { "Time 1": true, "Time 2": true, "method 2": true },
+            "renameByName": { "name": "Endpoint", "method 1": "Method", "Value #A": "Requests", "Value #B": "p95 (ms)" }
           }
         }
       ]

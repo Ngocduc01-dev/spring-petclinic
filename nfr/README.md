@@ -8,7 +8,7 @@ Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: côn
 nfr/
   spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, NFR-PERF-02 (v1.3, Planguage)
   docs/                   nghiên cứu, báo cáo cuối (BAO_CAO_TUAN_13.md) & API docs (endpoints.html, swagger.html, openapi.json)
-  monitoring/             cấu hình Prometheus + Grafana dashboard dựng sẵn (petclinic-k6-live.json) cho demo
+  monitoring/             cấu hình Prometheus + 2 Grafana dashboard (petclinic-k6-live.json, petclinic-http-latency.json) cho demo
   docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Prometheus (:9090) & Grafana (:3000)
   docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
   tools/                  script đo nền, đo bậc thang, quét ngữ cảnh (context.mjs), OP-1 (op1.js, run_op1.sh), Vegeta, chấm (grade.mjs), demo_live.ps1 / .sh
@@ -35,5 +35,7 @@ nfr/
 1. Chạy từ PowerShell tại thư mục `nfr/`:
    - Đo nền đúng `1 VU`, `60 s` làm nóng + `120 s` đo: `.\tools\demo_live.ps1 baseline`
    - Demo nhanh tải đỉnh `OP-1` (`110 req/s`, `60 s`): `.\tools\demo_live.ps1 op1`
-2. Mở **`http://localhost:3000`** để xem **Grafana Live Dashboard** (`VUs`, thời lượng đo, `req/s`, `p95`, lỗi, bảng chi tiết từng endpoint).
+2. Mở **`http://localhost:3000`** để chuyển giữa 2 Grafana Live Dashboard:
+   - `petclinic-k6-live`: chứng minh cấu hình NFR (`1 VU`, `120 s`, `req/s`, `p95`, `T1/T2/T3`).
+   - `petclinic-http-latency`: theo dõi latency chuẩn APM (`Avg/p50/p95/p99/Max`, timing phases, chia theo `GET`/`POST`, `200`/`302` và từng endpoint).
 3. Mở `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` để trình bày danh sách API & schema. Chi tiết xem [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).

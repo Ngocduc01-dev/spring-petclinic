@@ -9,7 +9,8 @@ Tài liệu này hướng dẫn bật bộ công cụ live dashboard thật (`Pr
 - **Khi đo chính thức (`run_op1.sh`):** Không bật Prometheus/Grafana để tránh giành CPU với PetClinic trên máy `4 CPU / 8 GB RAM`.
 - **Khi demo trước lớp (`demo_live.ps1` / `demo_live.sh`):** Bật cặp **Prometheus 2.55.1 + Grafana 11.3.1** (đã cài sẵn dashboard `petclinic-k6-live.json`), đẩy metric từ `k6 1.5.0` sang theo từng giây qua `-o experimental-prometheus-rw`.
 - Ngoài ra vẫn mở song song:
-  - **Grafana Live Dashboard:** `http://localhost:3000` *(mở thẳng vào dashboard, không cần đăng nhập)*
+  - **Grafana Dashboard 1 (NFR Proof — mặc định):** `http://localhost:3000/d/petclinic-k6-live` *(VUs, 120s measure, req/s, p95 vs 800ms, T1/T2/T3)*
+  - **Grafana Dashboard 2 (HTTP Latency & Request Breakdown):** `http://localhost:3000/d/petclinic-http-latency` *(Avg/p50/p95/p99/Max, Timing Phases TTFB/Sending/Receiving, `GET` vs `POST`, `200` vs `302`, bảng chi tiết từng endpoint, Network I/O)*
   - **k6 Web Dashboard:** `http://localhost:5665` *(hiển thị khi k6 đang chạy)*
   - **API Docs (`18` endpoints + schemas + seed data):** `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html`
 
