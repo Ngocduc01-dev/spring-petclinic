@@ -6,16 +6,31 @@ Mục tiêu của nhóm trong tuần 13 là chọn một ứng dụng web trên 
 
 Ứng dụng nhóm chọn là **Spring PetClinic**. Toàn bộ bài đo chạy trong Docker để thành viên nào cũng dựng lại được trên cấu hình máy chung của nhóm (`4 luồng CPU, 8 GB RAM`). Code, kịch bản đo, bản đặc tả và dữ liệu chạy nằm trong repo [https://github.com/Ngocduc01-dev/spring-petclinic](https://github.com/Ngocduc01-dev/spring-petclinic) (nhánh `nfr-phase1-3`, thư mục `nfr/`).
 
-## 2. Cách xây dựng yêu cầu và đặt ngưỡng
+## 2. Cơ sở tiêu chuẩn và phương pháp đặc tả yêu cầu phi chức năng
 
-Nhóm kết hợp hai chuẩn quốc tế để vừa chọn đúng thứ cần đo, vừa viết ra thành các con số kiểm chứng được:
+### 2.1. Hệ thống chuẩn quốc tế áp dụng
 
-| Chuẩn                       | Vai trò                               | Phần áp dụng                                                                                                                             |
-| :-------------------------- | :------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------- |
-| **ISO/IEC 25010:2023**      | Chọn đặc tính chất lượng cần kiểm thử | Chọn mảng *Hiệu năng*: đo tốc độ phản hồi của từng thao tác và sức chịu tải tối đa của hệ thống.                                         |
-| **ISO/IEC/IEEE 29148:2018** | Viết yêu cầu rõ nghĩa, đo kiểm được   | Tránh dùng từ mơ hồ; tách thành từng tiêu chí riêng lẻ, mỗi tiêu chí gắn một đại lượng đo và chạy kiểm tra ở cả tải thường lẫn cao điểm. |
+Để đảm bảo yêu cầu phi chức năng không dừng ở mô tả định tính mà có công thức đo và quy trình thẩm định rõ ràng, nhóm kết hợp 4 chuẩn thuộc bộ ISO/IEC SQuaRE và IEEE:
 
-Thay vì chỉ chấm *Đạt* hoặc *Trượt* ở một ngưỡng duy nhất, nhóm trình bày yêu cầu theo mẫu **Planguage** (Gilb, 2005) [5] và quy trình đánh giá phân mức của **ISO/IEC 25040** [4]: mỗi yêu cầu chia thành 4 ngưỡng từ tốt đến xấu (*Vượt mục tiêu – Stretch*, *Mục tiêu – Goal*, *Ngưỡng không đạt – Fail*, *Ngưỡng không dùng được – Survival*), gắn với cảm nhận thật của người dùng [6, 7] (bấm xong thấy ngay, chờ mở trang trong khoảng 1 giây, hay chờ quá 10 giây thì bỏ trang).
+| Chuẩn                           | Vai trò                        | Phần áp dụng                                                                                                                                       |
+| :------------------------------ | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ISO/IEC 25010:2023 [2]**      | Phân loại đặc tính chất lượng  | Chọn đặc tính *Performance Efficiency* (Hiệu năng), gồm hai đặc tính con: *Time behaviour* (thời gian phản hồi) và *Capacity* (năng lực chịu tải). |
+| **ISO/IEC 25023:2016 [12]**     | Định nghĩa thước đo định lượng | Chuẩn hóa công thức đo độ trễ phân vị (`p95` response time), thông lượng (`req/s`) và mức chiếm dụng tài nguyên (`CPU`, `RAM`).                    |
+| **ISO/IEC/IEEE 29148:2018 [3]** | Quy chuẩn viết đặc tả yêu cầu  | Tránh dùng từ mơ hồ; tách thành từng tiêu chí riêng lẻ, mỗi tiêu chí gắn một đại lượng đo, điều kiện tải xác định và kiểm chứng được.              |
+| **ISO/IEC 25040:2024 [4]**      | Quy trình đánh giá chất lượng  | Thiết lập tiêu chí quyết định trước khi chạy đo và phân hạng nhiều mức đáp ứng thay vì chỉ kết luận nhị phân Đạt/Trượt.                            |
+
+### 2.2. Cấu trúc mẫu đặc tả Planguage (Tom Gilb, 2005)
+
+Thay vì viết yêu cầu bằng văn xuôi dễ bỏ sót ngữ cảnh, nhóm dùng mẫu **Planguage** [5] (chi tiết tại Phụ lục A) gồm 8 trường bắt buộc:
+
+* **Mã / Phiên bản (`Tag`):** Định danh duy nhất để truy vết giữa đặc tả, kịch bản đo và kết quả.
+* **Ý chính (`Gist`):** Tóm tắt mục tiêu nghiệp vụ đối với người dùng cuối.
+* **Đại lượng đo (`Scale`):** Đơn vị và đối tượng đo chính xác (`p95` tính bằng `ms` theo từng nhóm endpoint; thông lượng tính bằng `req/s`).
+* **Cách đo (`Meter`):** Công cụ (`k6 1.5.0`), thời gian làm nóng, thời lượng đo, số lần lặp và quy tắc lấy trung vị.
+* **Điều kiện (`Condition`):** Cấu hình phần cứng Docker, dữ liệu khởi tạo và hồ sơ tải `OP-1`.
+* **Số đo nền (`Past / Baseline`):** Giá trị tham chiếu khi hệ thống rảnh (`1` người dùng) làm mốc so sánh.
+* **Bộ 4 ngưỡng phân mức (`Stretch – Goal – Fail – Survival`):** Ranh giới từ tốt đến xấu (*Vượt mục tiêu*, *Mục tiêu*, *Ngưỡng không đạt*, *Ngưỡng không dùng được*) gắn với cảm nhận người dùng [6, 7] và biên an toàn tài nguyên [9].
+* **Rủi ro & Kiểm chứng (`Risk & Verification`):** Các yếu tố làm sai lệch số đo (tăng dữ liệu, nghẽn CPU container) và điều kiện nghiệm thu tự động.
 
 ## 3. Các khái niệm chính dùng trong báo cáo
 
@@ -58,7 +73,7 @@ Khi cân nhắc các mảng kiểm thử khác nhau trên PetClinic, nhóm so s�
 | **Trợ năng**                | Số lỗi giao diện             | Chỉ kiểm tra HTML, không đụng tới bài toán nhiều người dùng và tải máy chủ.   |
 | **Tương thích trình duyệt** | Đúng / sai theo trình duyệt  | Gần như chỉ có đạt hoặc hỏng, không chia được nhiều mức.                      |
 
-Từ bảng trên, nhóm chốt làm mảng **hiệu năng chịu tải**, vừa đo tốc độ phản hồi dưới tải thật (`NFR-PERF-01`), vừa đo giới hạn chịu tải tối đa của ứng dụng (`NFR-PERF-02`).
+Từ bảng trên, nhóm chốt duy nhất `01` yêu cầu phi chức năng là **hiệu năng chịu tải** theo chuẩn **ISO/IEC/IEEE 29148** [3] và **ISO/IEC 25023** [12], vừa đo tốc độ phản hồi dưới tải cam kết (`NFR-PERF-01`, `ms`), vừa đo giới hạn chịu tải tối đa của ứng dụng (`NFR-PERF-02`, `req/s`).
 
 ### 5.2. Chọn các bài kiểm thử phù hợp
 
@@ -242,7 +257,22 @@ Kịch bản `OP-1` chạy ổn định, `0` lỗi và công cụ gửi tải `k
 
 Cả `9` lượt Vegeta đều có `0` lỗi và chênh lệch `p95` so với k6 nhỏ hơn `1 ms` (`-0,36` đến `+0,73 ms`), xác nhận số đo của k6 là chính xác.
 
-### 6.6. Ước tính phần cứng để đạt Mục tiêu (`165 req/s`) và Vượt mục tiêu (`220 req/s`)
+### 6.6. Mức sử dụng tài nguyên phần cứng của container PetClinic (`1 vCPU / 1.024 MiB RAM`)
+
+Để trả lời trực tiếp bài toán hạ tầng tối thiểu, nhóm ghi nhận `docker stats` và bộ đếm `cpu.stat` (cgroup) của container PetClinic xuyên suốt các kịch bản đo chính thức:
+
+| Bài đo (Hồ sơ `OP-1`)                 | CPU trung bình | CPU đỉnh              | RAM tối đa (MiB) | Bị hãm CPU (s) | Nhận xét hạ tầng                                |
+| :------------------------------------ | :------------: | :-------------------: | :--------------: | :------------: | :---------------------------------------------- |
+| Đo nền (`1 VU`, `120 s`)              | 5,9 – 6,9%     | 14,8 – 19,6%          | 301 – 315        | ~0,0           | Rảnh rỗi, dư `> 80%` CPU                        |
+| Kiểm thử chuẩn (`20 req/s`, `300 s`)  | 8,7 – 9,2%     | 30,0 – 44,2%          | 316 – 381        | 2,8 – 3,9      | Vận hành nhẹ, CPU TB `< 10%`                    |
+| Tải bình thường (`55 req/s`, `300 s`) | 17,9 – 19,5%   | 42,0 – 78,0%          | 320 – 332        | 3,3 – 4,0      | Vùng an toàn (đỉnh `42–78%` CPU)                |
+| Tải cao điểm (`110 req/s`, lần 1–2)   | 35,8 – 36,7%   | 81,3 – 81,8%          | 339 – 344        | 6,6 – 7,5      | CPU TB `~36%`, đỉnh `~81%`, chưa rơi request    |
+| Tải cao điểm (`110 req/s`, `l110_3`)  | 40,6%          | 109,5%                | 362              | 22,7           | Chạm trần CPU ngắn hạn, rớt `20` lượt (`0,06%`) |
+| Bậc thang (`60 → 240 req/s`)          | Tăng theo bậc  | 98 – 101% (`≥ 150/s`) | 362 – 523        | `> 30,0`       | Bão hòa hoàn toàn CPU từ bậc `150 req/s`        |
+
+**Phân tích hiện tượng ở lần chạy `l110_3`:** Ở mức tải cao điểm `110 req/s` (chiếm `~79%` năng lực trần `140 req/s`), tuy CPU trung bình cả pha đo `300 s` mới ở mức `35,8–40,6%`, nhưng các đợt dồn request ngắn ở lần chạy thứ 3 (`l110_3`) khiến đỉnh burst chạm `109,5%` CPU (theo cơ chế CFS trên máy chủ đa nhân) và bị Docker hãm CPU tổng cộng `22,7 giây` (gấp `~3` lần mức `6,6 s` và `7,5 s` ở hai lần đầu). Việc bị hãm CPU khiến hàng đợi xử lý đầy tạm thời và làm `k6` bỏ `20 / 33.000` lượt (`0,06%`, vẫn thấp hơn nhiều ngưỡng cho phép `1%`).
+
+### 6.7. Ước tính phần cứng để đạt Mục tiêu (`165 req/s`) và Vượt mục tiêu (`220 req/s`)
 
 Trên cấu hình thử nghiệm `1 vCPU / 1 GiB RAM`, nút thắt duy nhất của PetClinic là **CPU** (`110 req/s` dùng CPU trung bình `35,8–40,6%`, đỉnh `81,3–109,5%`, RAM tối đa mới đạt `362 MiB`; ở bài bậc thang đạt `81–87%` CPU tại `140 req/s` và bão hòa `98–101%` từ `≥ 150 req/s`, RAM tối đa `~523 MiB` vẫn còn dư nhiều trong hạn mức `1.024 MiB`). Từ năng lực trần `C₁ = 140 req/s` trên `1 vCPU`:
 
@@ -276,6 +306,7 @@ Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring 
 9. R. Jain, *The Art of Computer Systems Performance Analysis*, Wiley, 1991; LearnBackend, *Capacity Planning*: [https://learnbackend.com/system-design/foundations-and-estimation/capacity-planning/](https://learnbackend.com/system-design/foundations-and-estimation/capacity-planning/).
 10. Microsoft patterns & practices, *Performance Testing Guidance for Web Applications*, 2007; J. D. Musa, *Operational Profiles*, IEEE Software, 1993; Vögele et al., *WESSBAS*, 2018.
 11. Grafana Labs, *k6 Documentation*; T. Senart, *Vegeta* (GitHub).
+12. ISO/IEC 25023:2016, *Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — Measurement of system and software product quality*.
 
 ## Phụ lục A. Đặc tả Planguage cho hiệu năng chịu tải
 
@@ -372,3 +403,27 @@ curl -i -X POST "http://localhost:8080/owners/1/pets/1/visits/new" \
 curl -i -X POST "http://localhost:8080/owners/1/pets/1/visits/new" \
   -d "date=2020-01-01&description=x"
 ```
+
+## Phụ lục D. Danh mục 17 công cụ kiểm thử hiệu năng được khảo sát
+
+Nhóm đánh giá 17 công cụ kiểm thử tải dựa trên 4 tiêu chí: (1) hỗ trợ mô hình tốc độ gửi cố định (*open workload / constant arrival rate*) để tránh hiệu ứng *coordinated omission* [8]; (2) tiêu thụ ít CPU/RAM để chạy gọn trong container `1 vCPU / 512 MiB`; (3) miễn phí mã nguồn mở; (4) hỗ trợ kịch bản đa bước qua HTTP.
+
+| #   | Công cụ       | Ngôn ngữ / Nền tảng | Giấy phép  | Lý do chọn hoặc loại                                                                                   |
+| :---: | :------------ | :------------------ | :--------- | :----------------------------------------------------------------------------------------------------- |
+| 1   | **k6**        | Go / kịch bản JS    | AGPL-3.0   | **Chọn làm công cụ chính:** hỗ trợ `constant-arrival-rate`, tự chấm ngưỡng, có image Docker nhẹ.       |
+| 2   | **Vegeta**    | Go / CLI & thư viện | MIT        | **Chọn làm công cụ đối chứng:** gửi tải tốc độ cố định cực nhẹ, độc lập với k6 để kiểm chéo `p95`.     |
+| 3   | Apache JMeter | Java (JVM)          | Apache-2.0 | **Loại:** mặc định chạy mô hình vòng kín dễ dính *coordinated omission* [8]; JVM ngốn RAM.             |
+| 4   | Gatling       | Scala / Java        | Apache-2.0 | **Loại:** hỗ trợ open workload tốt nhưng yêu cầu biên dịch mã nguồn mỗi lần sửa kịch bản và nặng JVM.  |
+| 5   | Locust        | Python              | MIT        | **Loại:** mặc định đợi phản hồi; giới hạn GIL của Python tốn CPU khi phát tải cao.                     |
+| 6   | wrk2          | C / kịch bản Lua    | Apache-2.0 | **Loại:** khắc phục *coordinated omission* [8] tốt nhưng ngừng bảo trì tích cực, viết luồng khó.       |
+| 7   | wrk           | C / kịch bản Lua    | Apache-2.0 | **Loại:** không hỗ trợ khóa tốc độ gửi cố định (`constant rate`), đo trễ lệch khi bão hòa.             |
+| 8   | ApacheBench   | C / CLI             | Apache-2.0 | **Loại:** chỉ bắn `1` URL đơn lẻ mỗi lần chạy, không mô phỏng được chuỗi `6` tác vụ `OP-1`.            |
+| 9   | Siege         | C / CLI             | GPL-3.0    | **Loại:** chạy theo kết nối đồng thời kèm thời gian nghỉ, không giữ cố định `req/s` khi chậm.          |
+| 10  | Hey           | Go / CLI            | Apache-2.0 | **Loại:** có cờ `-q` giới hạn QPS nhưng chỉ hỗ trợ `1` endpoint duy nhất mỗi lệnh chạy.                |
+| 11  | Artillery     | Node.js / YAML      | MPL-2.0    | **Loại:** hỗ trợ `arrivalRate` nhưng runtime Node.js tốn nhiều CPU hơn k6/Vegeta ở mức `> 150 req/s`.  |
+| 12  | Tsung         | Erlang              | GPL-2.0    | **Loại:** mạnh về phân tán nhưng cấu hình XML phức tạp, dư thừa cho mô hình `1` node Docker.           |
+| 13  | Molotov       | Python (asyncio)    | MPL-2.0    | **Loại:** chủ yếu kiểm thử theo số worker đồng thời, thiếu báo cáo phân vị chi tiết từng nhóm URL.     |
+| 14  | NBomber       | C# / .NET           | Apache-2.0 | **Loại:** hỗ trợ open/closed model nhưng runtime `.NET` nặng hơn Go binary của k6/Vegeta.              |
+| 15  | Fortio        | Go / CLI & Web      | Apache-2.0 | **Loại:** nhẹ, có QPS cố định nhưng thiên về benchmark microservice đơn giản, yếu kịch bản form.       |
+| 16  | Drill         | Rust / YAML         | GPL-3.0    | **Loại:** cấu hình YAML gọn nhưng cộng đồng nhỏ, không có cơ chế `constant-arrival-rate` chuẩn hóa.    |
+| 17  | Autocannon    | Node.js / CLI       | MIT        | **Loại:** thông lượng cao cho `1` endpoint nhưng không phù hợp bài toán phân tách nhiều nhóm GET/POST. |
