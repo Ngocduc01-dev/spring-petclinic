@@ -1,0 +1,1083 @@
+{
+ "root_group": {
+  "name": "",
+  "path": "",
+  "id": "d41d8cd98f00b204e9800998ecf8427e",
+  "groups": [],
+  "checks": [
+    {
+     "name": "status 200",
+     "path": "::status 200",
+     "id": "fad9fa412b86fcb03bee97c80dcd61f1",
+     "passes": 600,
+     "fails": 0
+    },
+    {
+     "name": "status 302",
+     "path": "::status 302",
+     "id": "a498f8af381f419dde73a868ffba19f0",
+     "passes": 2300,
+     "fails": 0
+    }
+   ]
+ },
+ "options": {
+  "summaryTrendStats": [
+   "avg",
+   "med",
+   "p(95)",
+   "max",
+   "count"
+  ],
+  "summaryTimeUnit": "",
+  "noColor": false
+ },
+ "state": {
+  "isStdOutTTY": false,
+  "isStdErrTTY": false,
+  "testRunDurationMs": 186604.282384
+ },
+ "metrics": {
+  "http_req_connecting": {
+   "contains": "time",
+   "values": {
+    "p(95)": 0,
+    "max": 2.920503,
+    "count": 8662,
+    "avg": 0.005772058069729854,
+    "med": 0
+   },
+   "type": "trend"
+  },
+  "http_req_duration{phase:growth,level:500,name:/owners/6}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "med": 11.97122,
+    "p(95)": 19.217464249999995,
+    "max": 22.283786,
+    "count": 40,
+    "avg": 12.971469475000001
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_waiting": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "med": 5.8460935,
+    "p(95)": 50.96839829999994,
+    "max": 1621.217395,
+    "count": 8662,
+    "avg": 10.616990694181505
+   }
+  },
+  "http_req_duration{phase:growth,level:2000,name:/owners?lastName=Coleman}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 6.802213,
+    "count": 40,
+    "avg": 4.314950200000001,
+    "med": 4.157442,
+    "p(95)": 6.47328755
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:POST /owners/new}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 5.674575,
+    "count": 50,
+    "avg": 3.5844908600000007,
+    "med": 3.4231035,
+    "p(95)": 4.979817299999999
+   }
+  },
+  "checks{name:GET /owners?lastName=Franklin}": {
+   "values": {
+    "fails": 0,
+    "rate": 1,
+    "passes": 50
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate",
+   "contains": "default"
+  },
+  "checks{name:GET /owners/new}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{expected_response:true}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 1622.366162,
+    "count": 8662,
+    "avg": 11.33917330558759,
+    "med": 6.15872,
+    "p(95)": 51.96549119999999
+   }
+  },
+  "http_req_tls_handshaking": {
+   "values": {
+    "p(95)": 0,
+    "max": 0,
+    "count": 8662,
+    "avg": 0,
+    "med": 0
+   },
+   "type": "trend",
+   "contains": "time"
+  },
+  "http_req_duration{phase:growth,level:1000,name:/owners/6/pets/7/visits/new}": {
+   "contains": "time",
+   "values": {
+    "max": 47.966093,
+    "count": 40,
+    "avg": 18.5947057,
+    "med": 17.539192999999997,
+    "p(95)": 25.829625899999947
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend"
+  },
+  "http_req_duration{phase:growth,level:500,name:/owners?lastName=Coleman}": {
+   "contains": "time",
+   "values": {
+    "avg": 3.479804425,
+    "med": 3.34134,
+    "p(95)": 4.598778849999997,
+    "max": 7.20061,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend"
+  },
+  "http_req_duration{phase:growth,level:500,name:/owners/6/pets/7/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 11.271812200000001,
+    "med": 10.605259,
+    "p(95)": 16.654304599999996,
+    "max": 21.960011,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:GET /owners/1/pets/new}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:GET /owners?lastName=}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:2000,name:/owners/6}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 90.570058,
+    "count": 40,
+    "avg": 30.498747124999994,
+    "med": 27.870797500000002,
+    "p(95)": 38.95025614999995
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_receiving": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "med": 0.15326800000000002,
+    "p(95)": 0.8445960499999987,
+    "max": 70.87548,
+    "count": 8662,
+    "avg": 0.6855101737474022
+   }
+  },
+  "checks": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 2900,
+    "fails": 0
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /vets.html}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.2667059599999995,
+    "med": 4.1065475,
+    "p(95)": 5.876982249999999,
+    "max": 9.612809,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "vus": {
+   "type": "gauge",
+   "contains": "default",
+   "values": {
+    "min": 1,
+    "max": 1,
+    "value": 1
+   }
+  },
+  "checks{name:GET /owners?lastName=Davis}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/1/pets/1/edit}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "count": 50,
+    "avg": 6.74003618,
+    "med": 5.3084475,
+    "p(95)": 13.365570499999972,
+    "max": 34.935158
+   }
+  },
+  "checks{name:GET /}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_blocked": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 0.01513308127453248,
+    "med": 0.006106,
+    "p(95)": 0.009731599999999991,
+    "max": 10.658051,
+    "count": 8662
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners?lastName=Franklin}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 4.962624,
+    "count": 50,
+    "avg": 2.454357720000001,
+    "med": 2.3784710000000002,
+    "p(95)": 3.04019585
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:GET /owners/1/pets/1/visits/new}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:0,name:/owners/2}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 5.310026025,
+    "med": 4.616077499999999,
+    "p(95)": 10.009598849999993,
+    "max": 12.43517,
+    "count": 40
+   }
+  },
+  "checks{name:GET /owners/1/pets/1/edit}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "passes": 50,
+    "fails": 0,
+    "rate": 1
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/new}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 4.483731249999999,
+    "max": 7.927659,
+    "count": 50,
+    "avg": 3.409800999999999,
+    "med": 3.224548
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /vets}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 1.7620362000000003,
+    "med": 1.7861905,
+    "p(95)": 2.1669033,
+    "max": 2.437876,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:250,name:/owners/6}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 13.933670749999996,
+    "max": 15.94733,
+    "count": 40,
+    "avg": 8.2660814,
+    "med": 7.6143564999999995
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_sending": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "count": 8662,
+    "avg": 0.0366724376587394,
+    "med": 0.0199725,
+    "p(95)": 0.0861748499999998,
+    "max": 4.622247
+   }
+  },
+  "http_reqs": {
+   "type": "counter",
+   "contains": "default",
+   "values": {
+    "count": 8662,
+    "rate": 46.41908475698897
+   }
+  },
+  "checks{name:POST /owners/new}": {
+   "contains": "default",
+   "values": {
+    "passes": 50,
+    "fails": 0,
+    "rate": 1
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate"
+  },
+  "http_req_duration{phase:cost,name:GET /}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 5.146135499999998,
+    "max": 7.087701,
+    "count": 50,
+    "avg": 3.6686874199999995,
+    "med": 3.5080525
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:1000,name:/owners/2}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "med": 4.199012,
+    "p(95)": 5.613885849999999,
+    "max": 7.227275,
+    "count": 40,
+    "avg": 4.343208349999999
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:GET /owners/1}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:0,name:/owners/6/pets/7/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.8503425,
+    "med": 4.711337,
+    "p(95)": 6.168296449999999,
+    "max": 9.729312,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "data_sent": {
+   "contains": "data",
+   "values": {
+    "count": 1185091,
+    "rate": 6350.824240792522
+   },
+   "type": "counter"
+  },
+  "http_req_failed": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 0,
+    "passes": 0,
+    "fails": 8662
+   }
+  },
+  "http_req_duration{phase:growth,level:250,name:/owners?lastName=Coleman}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 2.9037378749999996,
+    "med": 2.8322745,
+    "p(95)": 3.7527803499999997,
+    "max": 6.156986,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/find}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 3.46661354,
+    "med": 3.288987,
+    "p(95)": 4.869834599999998,
+    "max": 6.116624,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/1}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.277244979999999,
+    "med": 4.158449,
+    "p(95)": 5.4017232,
+    "max": 6.9865,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners?lastName=Davis}": {
+   "contains": "time",
+   "values": {
+    "count": 50,
+    "avg": 4.86017512,
+    "med": 4.7919085,
+    "p(95)": 6.8066965999999995,
+    "max": 7.72905
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend"
+  },
+  "checks{name:POST /owners/1/pets/1/edit}": {
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "fails": 0,
+    "rate": 1,
+    "passes": 50
+   }
+  },
+  "checks{name:GET /vets}": {
+   "values": {
+    "fails": 0,
+    "rate": 1,
+    "passes": 50
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate",
+   "contains": "default"
+  },
+  "http_req_duration{phase:cost,name:GET /owners/1/edit}": {
+   "values": {
+    "p(95)": 5.019243499999999,
+    "max": 6.435775,
+    "count": 50,
+    "avg": 3.9720884000000005,
+    "med": 3.9231235
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time"
+  },
+  "checks{name:GET /owners/find}": {
+   "contains": "default",
+   "values": {
+    "fails": 0,
+    "rate": 1,
+    "passes": 50
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate"
+  },
+  "iterations": {
+   "type": "counter",
+   "contains": "default",
+   "values": {
+    "count": 1,
+    "rate": 0.005358933820940773
+   }
+  },
+  "http_req_duration{phase:growth,level:1000,name:/owners/6}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 56.527935,
+    "count": 40,
+    "avg": 18.620376224999994,
+    "med": 17.4860365,
+    "p(95)": 24.29131814999998
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:500,name:/owners/2}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.895090425,
+    "med": 4.706562,
+    "p(95)": 6.650155699999997,
+    "max": 8.32414,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:GET /owners/1/edit}": {
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate",
+   "contains": "default"
+  },
+  "http_req_duration{phase:cost,name:POST /owners/1/edit}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 16.735431349999963,
+    "max": 40.515325,
+    "count": 50,
+    "avg": 7.785119980000002,
+    "med": 6.0237075
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/1/pets/1/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 6.324741699999997,
+    "max": 11.667453,
+    "count": 50,
+    "avg": 4.634959840000001,
+    "med": 4.403782
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:POST /owners/1/pets/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "max": 15.326642,
+    "count": 50,
+    "avg": 6.72192588,
+    "med": 6.3756425,
+    "p(95)": 9.472889749999995
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:POST /owners/1/edit}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:2000,name:/owners/6/pets/7/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 28.764077774999993,
+    "med": 27.438252,
+    "p(95)": 38.86261164999999,
+    "max": 41.635278,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:growth,level:0,name:/owners?lastName=Coleman}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "p(95)": 3.26871995,
+    "max": 3.4177,
+    "count": 40,
+    "avg": 2.5086427749999993,
+    "med": 2.445128
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "data_received": {
+   "type": "counter",
+   "contains": "data",
+   "values": {
+    "count": 50934190,
+    "rate": 272952.9534332233
+   }
+  },
+  "checks{name:POST /owners/1/pets/1/visits/new}": {
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate"
+  },
+  "http_req_duration{phase:growth,level:250,name:/owners/6/pets/7/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 7.825690149999998,
+    "med": 6.936323,
+    "p(95)": 10.989506199999989,
+    "max": 19.54528,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:POST /owners/1/pets/1/visits/new}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 5.703726839999999,
+    "med": 5.4050305000000005,
+    "p(95)": 7.5389769499999995,
+    "max": 12.039581,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "checks{name:POST /owners/1/pets/new}": {
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   },
+   "type": "rate"
+  },
+  "http_req_duration{phase:growth,level:250,name:/owners/2}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.541077349999999,
+    "med": 4.365477,
+    "p(95)": 6.10494035,
+    "max": 11.706478,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners/1/pets/new}": {
+   "values": {
+    "avg": 5.144703059999999,
+    "med": 4.6947565,
+    "p(95)": 8.10912615,
+    "max": 10.096109,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time"
+  },
+  "checks{name:GET /vets.html}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 50,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "vus_max": {
+   "contains": "default",
+   "values": {
+    "value": 1,
+    "min": 1,
+    "max": 1
+   },
+   "type": "gauge"
+  },
+  "http_req_duration{phase:growth,level:2000,name:/owners/2}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 3.772513525000001,
+    "med": 3.696606,
+    "p(95)": 4.659833599999997,
+    "max": 6.266358,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration": {
+   "values": {
+    "p(95)": 51.96549119999999,
+    "max": 1622.366162,
+    "count": 8662,
+    "avg": 11.33917330558759,
+    "med": 6.15872
+   },
+   "type": "trend",
+   "contains": "time"
+  },
+  "http_req_duration{phase:growth,level:0,name:/owners/6}": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 4.826115725000001,
+    "med": 4.7349685,
+    "p(95)": 6.4172336499999965,
+    "max": 7.53942,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   }
+  },
+  "http_req_duration{phase:cost,name:GET /owners?lastName=}": {
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "avg": 10.26785702,
+    "med": 9.7058985,
+    "p(95)": 14.489264099999998,
+    "max": 18.094313,
+    "count": 50
+   }
+  },
+  "http_req_duration{phase:growth,level:1000,name:/owners?lastName=Coleman}": {
+   "contains": "time",
+   "values": {
+    "avg": 3.3812604500000005,
+    "med": 3.303658,
+    "p(95)": 4.2575750999999995,
+    "max": 5.621097,
+    "count": 40
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend"
+  },
+  "checks{phase:grow}": {
+   "type": "rate",
+   "contains": "default",
+   "values": {
+    "rate": 1,
+    "passes": 2000,
+    "fails": 0
+   },
+   "thresholds": {
+    "rate>=0": {
+     "ok": true
+    }
+   }
+  },
+  "iteration_duration": {
+   "type": "trend",
+   "contains": "time",
+   "values": {
+    "med": 186625.421174,
+    "p(95)": 186625.421174,
+    "max": 186625.421174,
+    "count": 1,
+    "avg": 186625.421174
+   }
+  },
+  "http_req_duration{phase:cost,name:POST /owners/1/pets/1/edit}": {
+   "values": {
+    "avg": 6.001347020000001,
+    "med": 5.6039045000000005,
+    "p(95)": 8.82067105,
+    "max": 13.248638,
+    "count": 50
+   },
+   "thresholds": {
+    "max>=0": {
+     "ok": true
+    }
+   },
+   "type": "trend",
+   "contains": "time"
+  }
+ }
+}

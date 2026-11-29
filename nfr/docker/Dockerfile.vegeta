@@ -1,0 +1,11 @@
+# Vegeta (công cụ đối chứng, Phase 1 mục 5): đóng gói từ bản phát hành chính thức v12.13.0, có kiểm checksum.
+FROM alpine:3.20
+ARG V=12.13.0
+RUN apk add --no-cache curl ca-certificates \
+ && cd /tmp \
+ && curl -fsSLO https://github.com/tsenart/vegeta/releases/download/v${V}/vegeta_${V}_linux_amd64.tar.gz \
+ && curl -fsSLO https://github.com/tsenart/vegeta/releases/download/v${V}/vegeta_${V}_checksums.txt \
+ && grep "vegeta_${V}_linux_amd64.tar.gz" vegeta_${V}_checksums.txt | sha256sum -c - \
+ && tar -xzf vegeta_${V}_linux_amd64.tar.gz -C /usr/local/bin vegeta \
+ && rm -rf /tmp/* && vegeta -version
+ENTRYPOINT ["/bin/sh", "-c"]

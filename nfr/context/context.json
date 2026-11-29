@@ -1,0 +1,2266 @@
+{
+ "generated": "2026-11-28T04:09:10.859Z",
+ "app": {
+  "repo": "https://github.com/spring-projects/spring-petclinic",
+  "commit": "500158f732419217507c7656904b8e6aa1bcc0d6",
+  "date": "2026-09-29",
+  "springBoot": "4.1.0",
+  "java": "17"
+ },
+ "endpoints": [
+  {
+   "method": "GET",
+   "paths": [
+    "/"
+   ],
+   "handler": "WelcomeController.welcome",
+   "file": "system/WelcomeController.java",
+   "params": [],
+   "views": [
+    "welcome"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "200 HTML (welcome)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/oups"
+   ],
+   "handler": "CrashController.triggerException",
+   "file": "system/CrashController.java",
+   "params": [],
+   "views": [],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "ném RuntimeException (cố ý gây lỗi 500)"
+   ],
+   "rejects": [],
+   "excluded": true,
+   "regex": [
+    "^/oups(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /oups"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners"
+   ],
+   "handler": "OwnerController.processFindForm",
+   "file": "owner/OwnerController.java",
+   "params": [
+    "page (mặc định 1)",
+    "lastName (gắn vào Owner)"
+   ],
+   "views": [
+    "owners/findOwners",
+    "owners/ownersList"
+   ],
+   "redirects": [
+    "/owners",
+    "/owners/{id}"
+   ],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "302 → /owners",
+    "200 HTML (owners/findOwners)",
+    "302 → /owners/ + owner.getId()",
+    "200 HTML (owners/ownersList)"
+   ],
+   "rejects": [
+    {
+     "field": "lastName",
+     "code": "notFound",
+     "when": "ownersResults.isEmpty()"
+    }
+   ],
+   "excluded": false,
+   "regex": [
+    "^/owners(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/{ownerId}"
+   ],
+   "handler": "OwnerController.showOwner",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/ownerDetails"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [
+    "ownerId"
+   ],
+   "form": null,
+   "outcomes": [
+    "200 HTML (owners/ownerDetails)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/{ownerId}/edit"
+   ],
+   "handler": "OwnerController.initUpdateOwnerForm",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/createOrUpdateOwnerForm"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [
+    "ownerId"
+   ],
+   "form": null,
+   "outcomes": [
+    "200 HTML (owners/createOrUpdateOwnerForm)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/edit(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/edit"
+   ]
+  },
+  {
+   "method": "POST",
+   "paths": [
+    "/owners/{ownerId}/edit"
+   ],
+   "handler": "OwnerController.processUpdateOwnerForm",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/createOrUpdateOwnerForm"
+   ],
+   "redirects": [
+    "/owners/{ownerId}/edit",
+    "/owners/{ownerId}"
+   ],
+   "writes": true,
+   "grows": false,
+   "pathVars": [
+    "ownerId"
+   ],
+   "form": "Owner",
+   "outcomes": [
+    "200 HTML (owners/createOrUpdateOwnerForm)",
+    "302 → /owners/{ownerId}/edit",
+    "302 → /owners/{ownerId}"
+   ],
+   "rejects": [
+    {
+     "field": "id",
+     "code": "mismatch",
+     "when": "!Objects.equals(owner.getId(), ownerId)"
+    }
+   ],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/edit(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/edit",
+    "POST /owners/{ownerId}/edit"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/{ownerId}/pets/{petId}/edit"
+   ],
+   "handler": "PetController.initUpdateForm",
+   "file": "owner/PetController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdatePetForm"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [
+    "ownerId",
+    "petId"
+   ],
+   "form": null,
+   "outcomes": [
+    "200 HTML (pets/createOrUpdatePetForm)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/\\d+/edit(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/{petId}/edit"
+   ]
+  },
+  {
+   "method": "POST",
+   "paths": [
+    "/owners/{ownerId}/pets/{petId}/edit"
+   ],
+   "handler": "PetController.processUpdateForm",
+   "file": "owner/PetController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdatePetForm"
+   ],
+   "redirects": [
+    "/owners/{ownerId}"
+   ],
+   "writes": true,
+   "grows": false,
+   "pathVars": [
+    "ownerId",
+    "petId"
+   ],
+   "form": "Pet",
+   "outcomes": [
+    "200 HTML (pets/createOrUpdatePetForm)",
+    "302 → /owners/{ownerId}"
+   ],
+   "rejects": [
+    {
+     "field": "name",
+     "code": "duplicate",
+     "when": "existingPet != null && !Objects.equals(existingPet.getId(), pet.getId())"
+    },
+    {
+     "field": "birthDate",
+     "code": "typeMismatch.birthDate",
+     "when": "pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)"
+    },
+    {
+     "field": "name",
+     "code": "duplicate",
+     "when": "bắt ngoại lệ DataIntegrityViolationException"
+    }
+   ],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/\\d+/edit(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/{petId}/edit",
+    "POST /owners/{ownerId}/pets/{petId}/edit"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/{ownerId}/pets/{petId}/visits/new"
+   ],
+   "handler": "VisitController.initNewVisitForm",
+   "file": "owner/VisitController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdateVisitForm"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [
+    "ownerId",
+    "petId"
+   ],
+   "form": null,
+   "outcomes": [
+    "200 HTML (pets/createOrUpdateVisitForm)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/\\d+/visits/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/{petId}/visits/new"
+   ]
+  },
+  {
+   "method": "POST",
+   "paths": [
+    "/owners/{ownerId}/pets/{petId}/visits/new"
+   ],
+   "handler": "VisitController.processNewVisitForm",
+   "file": "owner/VisitController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdateVisitForm"
+   ],
+   "redirects": [
+    "/owners/{ownerId}"
+   ],
+   "writes": true,
+   "grows": true,
+   "pathVars": [
+    "ownerId",
+    "petId"
+   ],
+   "form": "Visit",
+   "outcomes": [
+    "200 HTML (pets/createOrUpdateVisitForm)",
+    "302 → /owners/{ownerId}"
+   ],
+   "rejects": [
+    {
+     "field": "date",
+     "code": "typeMismatch.visitDate",
+     "when": "visit.getDate() != null && !visit.getDate().isAfter(LocalDate.now())"
+    }
+   ],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/\\d+/visits/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "POST /owners/{ownerId}/pets/{petId}/visits/new"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/{ownerId}/pets/new"
+   ],
+   "handler": "PetController.initCreationForm",
+   "file": "owner/PetController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdatePetForm"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [
+    "ownerId"
+   ],
+   "form": null,
+   "outcomes": [
+    "200 HTML (pets/createOrUpdatePetForm)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/new"
+   ]
+  },
+  {
+   "method": "POST",
+   "paths": [
+    "/owners/{ownerId}/pets/new"
+   ],
+   "handler": "PetController.processCreationForm",
+   "file": "owner/PetController.java",
+   "params": [],
+   "views": [
+    "pets/createOrUpdatePetForm"
+   ],
+   "redirects": [
+    "/owners/{ownerId}"
+   ],
+   "writes": true,
+   "grows": true,
+   "pathVars": [
+    "ownerId"
+   ],
+   "form": "Pet",
+   "outcomes": [
+    "200 HTML (pets/createOrUpdatePetForm)",
+    "302 → /owners/{ownerId}"
+   ],
+   "rejects": [
+    {
+     "field": "name",
+     "code": "duplicate",
+     "when": "StringUtils.hasText(pet.getName()) && pet.isNew() && owner.getPet(pet.getName(), true) != null"
+    },
+    {
+     "field": "birthDate",
+     "code": "typeMismatch.birthDate",
+     "when": "pet.getBirthDate() != null && pet.getBirthDate().isAfter(currentDate)"
+    },
+    {
+     "field": "name",
+     "code": "duplicate",
+     "when": "bắt ngoại lệ DataIntegrityViolationException"
+    }
+   ],
+   "excluded": false,
+   "regex": [
+    "^/owners/\\d+/pets/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners",
+    "GET /owners/{ownerId}",
+    "GET /owners/{ownerId}/pets/new",
+    "POST /owners/{ownerId}/pets/new"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/find"
+   ],
+   "handler": "OwnerController.initFindForm",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/findOwners"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "200 HTML (owners/findOwners)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/find(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/owners/new"
+   ],
+   "handler": "OwnerController.initCreationForm",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/createOrUpdateOwnerForm"
+   ],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "200 HTML (owners/createOrUpdateOwnerForm)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners/new"
+   ]
+  },
+  {
+   "method": "POST",
+   "paths": [
+    "/owners/new"
+   ],
+   "handler": "OwnerController.processCreationForm",
+   "file": "owner/OwnerController.java",
+   "params": [],
+   "views": [
+    "owners/createOrUpdateOwnerForm"
+   ],
+   "redirects": [
+    "/owners/{id}"
+   ],
+   "writes": true,
+   "grows": true,
+   "pathVars": [],
+   "form": "Owner",
+   "outcomes": [
+    "200 HTML (owners/createOrUpdateOwnerForm)",
+    "302 → /owners/ + owner.getId()"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/owners/new(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /owners/find",
+    "GET /owners/new",
+    "POST /owners/new"
+   ]
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/vets"
+   ],
+   "handler": "VetController.showResourcesVetList",
+   "file": "vet/VetController.java",
+   "params": [],
+   "views": [],
+   "redirects": [],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "200 JSON"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/vets(\\?.*)?$"
+   ],
+   "navPath": null
+  },
+  {
+   "method": "GET",
+   "paths": [
+    "/vets.html"
+   ],
+   "handler": "VetController.showVetList",
+   "file": "vet/VetController.java",
+   "params": [
+    "page (mặc định 1)"
+   ],
+   "views": [
+    "vets/vetList"
+   ],
+   "redirects": [
+    "/vets.html"
+   ],
+   "writes": false,
+   "grows": false,
+   "pathVars": [],
+   "form": null,
+   "outcomes": [
+    "302 → /vets.html",
+    "200 HTML (vets/vetList)"
+   ],
+   "rejects": [],
+   "excluded": false,
+   "regex": [
+    "^/vets\\.html(\\?.*)?$"
+   ],
+   "navPath": [
+    "GET /",
+    "GET /vets.html"
+   ]
+  }
+ ],
+ "forms": {
+  "Owner": [
+   {
+    "field": "address",
+    "type": "String",
+    "declaredIn": "Owner",
+    "rules": [
+     "@NotBlank",
+     "@Size(max = 255)"
+    ]
+   },
+   {
+    "field": "city",
+    "type": "String",
+    "declaredIn": "Owner",
+    "rules": [
+     "@NotBlank",
+     "@Size(max = 80)"
+    ]
+   },
+   {
+    "field": "telephone",
+    "type": "String",
+    "declaredIn": "Owner",
+    "rules": [
+     "@NotBlank",
+     "@Pattern(regexp = \"\\\\d{10}\")"
+    ]
+   },
+   {
+    "field": "firstName",
+    "type": "String",
+    "declaredIn": "Person",
+    "rules": [
+     "@Size(max = 30)",
+     "@NotBlank"
+    ]
+   },
+   {
+    "field": "lastName",
+    "type": "String",
+    "declaredIn": "Person",
+    "rules": [
+     "@Size(max = 30)",
+     "@NotBlank"
+    ]
+   }
+  ],
+  "Pet": [
+   {
+    "field": "birthDate",
+    "type": "LocalDate",
+    "declaredIn": "Pet",
+    "rules": [
+     "@DateTimeFormat(pattern = \"yyyy-MM-dd\")"
+    ]
+   },
+   {
+    "field": "type",
+    "type": "PetType",
+    "declaredIn": "Pet",
+    "rules": []
+   },
+   {
+    "field": "name",
+    "type": "String",
+    "declaredIn": "NamedEntity",
+    "rules": [
+     "@NotBlank"
+    ]
+   }
+  ],
+  "Visit": [
+   {
+    "field": "date",
+    "type": "LocalDate",
+    "declaredIn": "Visit",
+    "rules": [
+     "@DateTimeFormat(pattern = \"yyyy-MM-dd\")"
+    ]
+   },
+   {
+    "field": "description",
+    "type": "String",
+    "declaredIn": "Visit",
+    "rules": [
+     "@NotBlank",
+     "@Size(max = 255)"
+    ]
+   }
+  ]
+ },
+ "validators": [
+  {
+   "validator": "PetValidator",
+   "rules": [
+    {
+     "field": "name",
+     "code": "required",
+     "when": "!StringUtils.hasText(name)"
+    },
+    {
+     "field": "name",
+     "code": "size",
+     "when": "name.length() > MAX_NAME_LENGTH"
+    },
+    {
+     "field": "type",
+     "code": "required",
+     "when": "pet.isNew() && pet.getType() == null"
+    },
+    {
+     "field": "birthDate",
+     "code": "required",
+     "when": "pet.getBirthDate() == null"
+    }
+   ],
+   "maxName": "30"
+  }
+ ],
+ "formatters": [
+  {
+   "formatter": "PetTypeFormatter",
+   "type": "PetType",
+   "parseBy": "tên (name)"
+  }
+ ],
+ "perf": [
+  "`Owner.pets` (List<Pet>) nạp kiểu EAGER: mỗi lần nạp Owner là nạp luôn toàn bộ pets.",
+  "`OwnerController`: 5 dòng / trang.",
+  "`Pet.visits` (Set<Visit>) nạp kiểu EAGER: mỗi lần nạp Pet là nạp luôn toàn bộ visits.",
+  "`Vet.specialties` (Set<Specialty>) nạp kiểu EAGER: mỗi lần nạp Vet là nạp luôn toàn bộ specialties.",
+  "`VetController`: 5 dòng / trang.",
+  "Bộ nhớ đệm `@Cacheable(\"vets\")` trên `VetRepository.findAll()` (vet/VetRepository.java).",
+  "Bộ nhớ đệm `@Cacheable(\"vets\")` trên `VetRepository.findAll(Pageable pageable)` (vet/VetRepository.java).",
+  "`spring.jpa.open-in-view=false` (application.properties).",
+  "`spring.jpa.properties.hibernate.default_batch_fetch_size=16` (application.properties).",
+  "`database=h2` (application.properties).",
+  "Không cấu hình `server.tomcat.*` → dùng mặc định của Spring Boot.",
+  "Không cấu hình `spring.datasource.hikari.*` → dùng mặc định của Spring Boot."
+ ],
+ "data": {
+  "owners": [
+   {
+    "id": 1,
+    "name": "George Franklin",
+    "lastName": "Franklin",
+    "city": "Madison",
+    "petIds": [
+     1
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Betty Davis",
+    "lastName": "Davis",
+    "city": "Sun Prairie",
+    "petIds": [
+     2
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Eduardo Rodriquez",
+    "lastName": "Rodriquez",
+    "city": "McFarland",
+    "petIds": [
+     3,
+     4
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Harold Davis",
+    "lastName": "Davis",
+    "city": "Windsor",
+    "petIds": [
+     5
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Peter McTavish",
+    "lastName": "McTavish",
+    "city": "Madison",
+    "petIds": [
+     6
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Jean Coleman",
+    "lastName": "Coleman",
+    "city": "Monona",
+    "petIds": [
+     7,
+     8
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Jeff Black",
+    "lastName": "Black",
+    "city": "Monona",
+    "petIds": [
+     9
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Maria Escobito",
+    "lastName": "Escobito",
+    "city": "Madison",
+    "petIds": [
+     10
+    ]
+   },
+   {
+    "id": 9,
+    "name": "David Schroeder",
+    "lastName": "Schroeder",
+    "city": "Madison",
+    "petIds": [
+     11
+    ]
+   },
+   {
+    "id": 10,
+    "name": "Carlos Estaban",
+    "lastName": "Estaban",
+    "city": "Waunakee",
+    "petIds": [
+     12,
+     13
+    ]
+   }
+  ],
+  "pets": [
+   {
+    "id": 1,
+    "name": "Leo",
+    "type": "cat",
+    "birthDate": "2010-09-07",
+    "ownerId": 1,
+    "visits": 0
+   },
+   {
+    "id": 2,
+    "name": "Basil",
+    "type": "hamster",
+    "birthDate": "2012-08-06",
+    "ownerId": 2,
+    "visits": 0
+   },
+   {
+    "id": 3,
+    "name": "Rosy",
+    "type": "dog",
+    "birthDate": "2011-04-17",
+    "ownerId": 3,
+    "visits": 0
+   },
+   {
+    "id": 4,
+    "name": "Jewel",
+    "type": "dog",
+    "birthDate": "2010-03-07",
+    "ownerId": 3,
+    "visits": 0
+   },
+   {
+    "id": 5,
+    "name": "Iggy",
+    "type": "lizard",
+    "birthDate": "2010-11-30",
+    "ownerId": 4,
+    "visits": 0
+   },
+   {
+    "id": 6,
+    "name": "George",
+    "type": "snake",
+    "birthDate": "2010-01-20",
+    "ownerId": 5,
+    "visits": 0
+   },
+   {
+    "id": 7,
+    "name": "Samantha",
+    "type": "cat",
+    "birthDate": "2012-09-04",
+    "ownerId": 6,
+    "visits": 2
+   },
+   {
+    "id": 8,
+    "name": "Max",
+    "type": "cat",
+    "birthDate": "2012-09-04",
+    "ownerId": 6,
+    "visits": 2
+   },
+   {
+    "id": 9,
+    "name": "Lucky",
+    "type": "bird",
+    "birthDate": "2011-08-06",
+    "ownerId": 7,
+    "visits": 0
+   },
+   {
+    "id": 10,
+    "name": "Mulligan",
+    "type": "dog",
+    "birthDate": "2007-02-24",
+    "ownerId": 8,
+    "visits": 0
+   },
+   {
+    "id": 11,
+    "name": "Freddy",
+    "type": "bird",
+    "birthDate": "2010-03-09",
+    "ownerId": 9,
+    "visits": 0
+   },
+   {
+    "id": 12,
+    "name": "Lucky",
+    "type": "dog",
+    "birthDate": "2010-06-24",
+    "ownerId": 10,
+    "visits": 0
+   },
+   {
+    "id": 13,
+    "name": "Sly",
+    "type": "cat",
+    "birthDate": "2012-06-08",
+    "ownerId": 10,
+    "visits": 0
+   }
+  ],
+  "vets": [
+   {
+    "id": 1,
+    "name": "James Carter",
+    "specialties": []
+   },
+   {
+    "id": 2,
+    "name": "Helen Leary",
+    "specialties": [
+     "radiology"
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Linda Douglas",
+    "specialties": [
+     "surgery",
+     "dentistry"
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Rafael Ortega",
+    "specialties": [
+     "surgery"
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Henry Stevens",
+    "specialties": [
+     "radiology"
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Sharon Jenkins",
+    "specialties": []
+   }
+  ],
+  "types": [
+   "cat",
+   "dog",
+   "lizard",
+   "snake",
+   "bird",
+   "hamster"
+  ],
+  "visits": 4,
+  "byLastName": {
+   "Franklin": [
+    1
+   ],
+   "Davis": [
+    2,
+    4
+   ],
+   "Rodriquez": [
+    3
+   ],
+   "McTavish": [
+    5
+   ],
+   "Coleman": [
+    6
+   ],
+   "Black": [
+    7
+   ],
+   "Escobito": [
+    8
+   ],
+   "Schroeder": [
+    9
+   ],
+   "Estaban": [
+    10
+   ]
+  },
+  "pairs": [
+   [
+    1,
+    1
+   ],
+   [
+    2,
+    2
+   ],
+   [
+    3,
+    3
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    9,
+    11
+   ],
+   [
+    10,
+    12
+   ],
+   [
+    10,
+    13
+   ]
+  ]
+ },
+ "probe": {
+  "today": "2026-11-28",
+  "cases": [
+   {
+    "method": "GET",
+    "path": "/",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 2751,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/find",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 3360,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/new",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 5040,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4792,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners?lastName=",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4792,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners?lastName=Davis",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 3420,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners?lastName=Franklin",
+    "form": null,
+    "note": "",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "GET",
+    "path": "/owners?lastName=Khongco",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 3433,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners?page=2",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4785,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners?page=99",
+    "form": null,
+    "note": "",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners?page=1",
+    "type": ""
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4343,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/999",
+    "form": null,
+    "note": "",
+    "status": 500,
+    "bytes": 106,
+    "location": "",
+    "type": "application/json"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1/edit",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 5092,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1/pets/new",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4650,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1/pets/1/edit",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4683,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1/pets/1/visits/new",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4357,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/owners/1/pets/2/visits/new",
+    "form": null,
+    "note": "",
+    "status": 500,
+    "bytes": 122,
+    "location": "",
+    "type": "application/json"
+   },
+   {
+    "method": "GET",
+    "path": "/vets.html",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 4083,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/vets.html?page=2",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 3575,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "GET",
+    "path": "/vets.html?page=99",
+    "form": null,
+    "note": "",
+    "status": 302,
+    "bytes": 0,
+    "location": "/vets.html?page=1",
+    "type": ""
+   },
+   {
+    "method": "GET",
+    "path": "/vets",
+    "form": null,
+    "note": "",
+    "status": 200,
+    "bytes": 797,
+    "location": "",
+    "type": "application/json"
+   },
+   {
+    "method": "GET",
+    "path": "/oups",
+    "form": null,
+    "note": "",
+    "status": 500,
+    "bytes": 100,
+    "location": "",
+    "type": "application/json"
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/visits/new",
+    "form": {
+     "date": "2026-11-29",
+     "description": "kham dinh ky"
+    },
+    "note": "ngày = mai",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/visits/new",
+    "form": {
+     "date": "2026-11-29",
+     "description": "kham dinh ky"
+    },
+    "note": "lặp lại",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/visits/new",
+    "form": {
+     "date": "2026-11-28",
+     "description": "kham dinh ky"
+    },
+    "note": "ngày = hôm nay",
+    "status": 200,
+    "bytes": 4642,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/visits/new",
+    "form": {
+     "date": "2026-11-29",
+     "description": ""
+    },
+    "note": "thiếu mô tả",
+    "status": 200,
+    "bytes": 4615,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "POST",
+    "path": "/owners/new",
+    "form": {
+     "firstName": "An",
+     "lastName": "Nguyen",
+     "address": "1 Le Loi",
+     "city": "Ha Noi",
+     "telephone": "0912345678"
+    },
+    "note": "hợp lệ",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/11",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/new",
+    "form": {
+     "firstName": "An",
+     "lastName": "Nguyen",
+     "address": "1 Le Loi",
+     "city": "Ha Noi",
+     "telephone": "0912345678"
+    },
+    "note": "lặp lại",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/12",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/new",
+    "form": {
+     "firstName": "An",
+     "lastName": "Nguyen",
+     "address": "1 Le Loi",
+     "city": "Ha Noi",
+     "telephone": "12345"
+    },
+    "note": "SĐT 5 số",
+    "status": 200,
+    "bytes": 5189,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/new",
+    "form": {
+     "name": "Probe",
+     "birthDate": "2020-01-01",
+     "type": "cat"
+    },
+    "note": "hợp lệ",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/new",
+    "form": {
+     "name": "Probe",
+     "birthDate": "2020-01-01",
+     "type": "cat"
+    },
+    "note": "trùng tên",
+    "status": 200,
+    "bytes": 4789,
+    "location": "",
+    "type": "text/html"
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/edit",
+    "form": {
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "110 W. Liberty St.",
+     "city": "Madison",
+     "telephone": "6085551023"
+    },
+    "note": "hợp lệ",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/edit",
+    "form": {
+     "firstName": "George",
+     "lastName": "Franklin",
+     "address": "110 W. Liberty St.",
+     "city": "Madison",
+     "telephone": "6085551023"
+    },
+    "note": "lặp lại",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/edit",
+    "form": {
+     "name": "Leo",
+     "birthDate": "2010-09-07",
+     "type": "cat"
+    },
+    "note": "hợp lệ",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/edit",
+    "form": {
+     "name": "Leo",
+     "birthDate": "2010-09-07",
+     "type": "cat"
+    },
+    "note": "lặp lại",
+    "status": 302,
+    "bytes": 0,
+    "location": "/owners/1",
+    "type": ""
+   },
+   {
+    "method": "POST",
+    "path": "/owners/1/pets/1/edit",
+    "form": {
+     "name": "Leo",
+     "birthDate": "2026-12-28",
+     "type": "cat"
+    },
+    "note": "ngày sinh tương lai",
+    "status": 200,
+    "bytes": 4782,
+    "location": "",
+    "type": "text/html"
+   }
+  ]
+ },
+ "runtime": {
+  "cpus": 1,
+  "memMiB": 1024,
+  "image": "petclinic:500158f",
+  "jvmCpus": 1,
+  "heapMaxMiB": 596,
+  "jvm": "17.0.21.1+2",
+  "gc": [
+   "CodeHeap 'profiled nmethods'",
+   "Eden Space",
+   "CodeHeap 'non-profiled nmethods'",
+   "Survivor Space",
+   "Compressed Class Space",
+   "Metaspace",
+   "CodeHeap 'non-nmethods'",
+   "Tenured Gen"
+  ],
+  "hikariMax": 10,
+  "threads": 24
+ },
+ "host": {
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+  "cores": 12,
+  "threads": 16,
+  "ramGB": 15.7,
+  "docker": "29.8.0",
+  "vmCpus": 16,
+  "vmMemGiB": 7.6,
+  "k6": {
+   "image": "grafana/k6:1.5.0",
+   "cpus": 1,
+   "memMiB": 512
+  }
+ },
+ "mappings": {
+  "actuator": 17,
+  "code": 17,
+  "onlyCode": [],
+  "onlyActuator": []
+ },
+ "graph": {
+  "edges": [
+   {
+    "from": "GET /",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /owners/new",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners",
+    "to": "GET /owners/{ownerId}",
+    "kind": "liên kết, chuyển hướng"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /owners/{ownerId}/edit",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /owners/{ownerId}/pets/new",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/edit",
+    "to": "POST /owners/{ownerId}/edit",
+    "kind": "gửi form"
+   },
+   {
+    "from": "GET /owners/{ownerId}/edit",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/edit",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/edit",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/edit",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "POST /owners/{ownerId}/edit",
+    "to": "GET /owners/{ownerId}/edit",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "POST /owners/{ownerId}/edit",
+    "to": "GET /owners/{ownerId}",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "to": "POST /owners/{ownerId}/pets/{petId}/edit",
+    "kind": "gửi form"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/edit",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "POST /owners/{ownerId}/pets/{petId}/edit",
+    "to": "GET /owners/{ownerId}",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "POST /owners/{ownerId}/pets/{petId}/visits/new",
+    "kind": "gửi form"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "POST /owners/{ownerId}/pets/{petId}/visits/new",
+    "to": "GET /owners/{ownerId}",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/new",
+    "to": "POST /owners/{ownerId}/pets/new",
+    "kind": "gửi form"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/new",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/new",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/new",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/{ownerId}/pets/new",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "POST /owners/{ownerId}/pets/new",
+    "to": "GET /owners/{ownerId}",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "GET /owners/find",
+    "to": "GET /owners/new",
+    "kind": "liên kết"
+   },
+   {
+    "from": "GET /owners/find",
+    "to": "GET /owners",
+    "kind": "form tìm kiếm"
+   },
+   {
+    "from": "GET /owners/find",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/find",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/find",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/new",
+    "to": "POST /owners/new",
+    "kind": "gửi form"
+   },
+   {
+    "from": "GET /owners/new",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /owners/new",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/new",
+    "to": "GET /vets.html",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /owners/new",
+    "to": "GET /oups",
+    "kind": "menu"
+   },
+   {
+    "from": "POST /owners/new",
+    "to": "GET /owners/{ownerId}",
+    "kind": "chuyển hướng sau khi gửi"
+   },
+   {
+    "from": "GET /vets.html",
+    "to": "GET /",
+    "kind": "liên kết, menu"
+   },
+   {
+    "from": "GET /vets.html",
+    "to": "GET /owners/find",
+    "kind": "menu"
+   },
+   {
+    "from": "GET /vets.html",
+    "to": "GET /oups",
+    "kind": "menu"
+   }
+  ],
+  "nodes": [
+   "GET /",
+   "GET /oups",
+   "GET /owners",
+   "GET /owners/{ownerId}",
+   "GET /owners/{ownerId}/edit",
+   "POST /owners/{ownerId}/edit",
+   "GET /owners/{ownerId}/pets/{petId}/edit",
+   "POST /owners/{ownerId}/pets/{petId}/edit",
+   "GET /owners/{ownerId}/pets/{petId}/visits/new",
+   "POST /owners/{ownerId}/pets/{petId}/visits/new",
+   "GET /owners/{ownerId}/pets/new",
+   "POST /owners/{ownerId}/pets/new",
+   "GET /owners/find",
+   "GET /owners/new",
+   "POST /owners/new",
+   "GET /vets",
+   "GET /vets.html"
+  ]
+ },
+ "classification": [
+  {
+   "op": "GET /",
+   "handler": "WelcomeController.welcome",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 0,
+   "cost": {
+    "med": 3.5080525,
+    "p95": 5.146135499999998,
+    "name": "GET /"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": []
+  },
+  {
+   "op": "GET /oups",
+   "handler": "CrashController.triggerException",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 1,
+   "okStatus": [],
+   "verdict": "Loại",
+   "reasons": [
+    "cố ý ném ngoại lệ (trang minh hoạ lỗi)"
+   ]
+  },
+  {
+   "op": "GET /owners",
+   "handler": "OwnerController.processFindForm",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 2,
+   "cost": {
+    "med": 9.7058985,
+    "p95": 14.489264099999998,
+    "name": "GET /owners?lastName="
+   },
+   "okStatus": [
+    200,
+    302
+   ],
+   "verdict": "Đưa vào",
+   "reasons": []
+  },
+  {
+   "op": "GET /owners/{ownerId}",
+   "handler": "OwnerController.showOwner",
+   "kind": "đọc",
+   "ids": [
+    "ownerId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 3,
+   "cost": {
+    "med": 4.158449,
+    "p95": 5.4017232,
+    "name": "GET /owners/1"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": [
+    "cần ownerId có trong dữ liệu mẫu (id sai → 500)",
+    "đo: chậm dần khi chủ có thêm lịch khám (+11,5 ms p50 / 1000 lịch khám)"
+   ]
+  },
+  {
+   "op": "GET /owners/{ownerId}/edit",
+   "handler": "OwnerController.initUpdateOwnerForm",
+   "kind": "đọc",
+   "ids": [
+    "ownerId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 4,
+   "cost": {
+    "med": 3.9231235,
+    "p95": 5.019243499999999,
+    "name": "GET /owners/1/edit"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": [
+    "cần ownerId có trong dữ liệu mẫu (id sai → 500)"
+   ]
+  },
+  {
+   "op": "POST /owners/{ownerId}/edit",
+   "handler": "OwnerController.processUpdateOwnerForm",
+   "kind": "ghi",
+   "ids": [
+    "ownerId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 5,
+   "cost": {
+    "med": 6.0237075,
+    "p95": 16.735431349999963,
+    "name": "POST /owners/1/edit"
+   },
+   "okStatus": [
+    302
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "cần ownerId có trong dữ liệu mẫu (id sai → 500)",
+    "ghi đè bản ghi có sẵn",
+    "phải gửi đủ trường form Owner; sai thì trả 200 (không phải 4xx)"
+   ]
+  },
+  {
+   "op": "GET /owners/{ownerId}/pets/{petId}/edit",
+   "handler": "PetController.initUpdateForm",
+   "kind": "đọc",
+   "ids": [
+    "ownerId",
+    "petId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 4,
+   "cost": {
+    "med": 5.3084475,
+    "p95": 13.365570499999972,
+    "name": "GET /owners/1/pets/1/edit"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": [
+    "cần ownerId, petId có trong dữ liệu mẫu (id sai → 500)"
+   ]
+  },
+  {
+   "op": "POST /owners/{ownerId}/pets/{petId}/edit",
+   "handler": "PetController.processUpdateForm",
+   "kind": "ghi",
+   "ids": [
+    "ownerId",
+    "petId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 5,
+   "cost": {
+    "med": 5.6039045000000005,
+    "p95": 8.82067105,
+    "name": "POST /owners/1/pets/1/edit"
+   },
+   "okStatus": [
+    302,
+    200
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "cần ownerId, petId có trong dữ liệu mẫu (id sai → 500)",
+    "ghi đè bản ghi có sẵn",
+    "phải gửi đủ trường form Pet; sai thì trả 200 (không phải 4xx)"
+   ]
+  },
+  {
+   "op": "GET /owners/{ownerId}/pets/{petId}/visits/new",
+   "handler": "VisitController.initNewVisitForm",
+   "kind": "đọc",
+   "ids": [
+    "ownerId",
+    "petId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 4,
+   "cost": {
+    "med": 4.403782,
+    "p95": 6.324741699999997,
+    "name": "GET /owners/1/pets/1/visits/new"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": [
+    "cần ownerId, petId có trong dữ liệu mẫu (id sai → 500)",
+    "đo: chậm dần khi chủ có thêm lịch khám (+11,6 ms p50 / 1000 lịch khám)"
+   ]
+  },
+  {
+   "op": "POST /owners/{ownerId}/pets/{petId}/visits/new",
+   "handler": "VisitController.processNewVisitForm",
+   "kind": "ghi",
+   "ids": [
+    "ownerId",
+    "petId"
+   ],
+   "grows": true,
+   "repeatable": true,
+   "steps": 5,
+   "cost": {
+    "med": 5.4050305000000005,
+    "p95": 7.5389769499999995,
+    "name": "POST /owners/1/pets/1/visits/new"
+   },
+   "okStatus": [
+    302,
+    200
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "cần ownerId, petId có trong dữ liệu mẫu (id sai → 500)",
+    "mỗi lần gửi thêm 1 bản ghi → dữ liệu tăng dần",
+    "phải gửi đủ trường form Visit; sai thì trả 200 (không phải 4xx)",
+    "đo: mỗi 1000 lịch khám thêm cho 1 chủ làm trang của chủ đó chậm thêm ~11,5 ms (p50)"
+   ]
+  },
+  {
+   "op": "GET /owners/{ownerId}/pets/new",
+   "handler": "PetController.initCreationForm",
+   "kind": "đọc",
+   "ids": [
+    "ownerId"
+   ],
+   "grows": false,
+   "repeatable": true,
+   "steps": 4,
+   "cost": {
+    "med": 4.6947565,
+    "p95": 8.10912615,
+    "name": "GET /owners/1/pets/new"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": [
+    "cần ownerId có trong dữ liệu mẫu (id sai → 500)"
+   ]
+  },
+  {
+   "op": "POST /owners/{ownerId}/pets/new",
+   "handler": "PetController.processCreationForm",
+   "kind": "ghi",
+   "ids": [
+    "ownerId"
+   ],
+   "grows": true,
+   "repeatable": false,
+   "steps": 5,
+   "cost": {
+    "med": 6.3756425,
+    "p95": 9.472889749999995,
+    "name": "POST /owners/1/pets/new"
+   },
+   "okStatus": [
+    302,
+    200
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "cần ownerId có trong dữ liệu mẫu (id sai → 500)",
+    "mỗi lần gửi thêm 1 bản ghi → dữ liệu tăng dần",
+    "gửi lại cùng dữ liệu bị từ chối (trùng tên) → mỗi lần phải đổi dữ liệu",
+    "phải gửi đủ trường form Pet; sai thì trả 200 (không phải 4xx)"
+   ]
+  },
+  {
+   "op": "GET /owners/find",
+   "handler": "OwnerController.initFindForm",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 1,
+   "cost": {
+    "med": 3.288987,
+    "p95": 4.869834599999998,
+    "name": "GET /owners/find"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": []
+  },
+  {
+   "op": "GET /owners/new",
+   "handler": "OwnerController.initCreationForm",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 2,
+   "cost": {
+    "med": 3.224548,
+    "p95": 4.483731249999999,
+    "name": "GET /owners/new"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Đưa vào",
+   "reasons": []
+  },
+  {
+   "op": "POST /owners/new",
+   "handler": "OwnerController.processCreationForm",
+   "kind": "ghi",
+   "ids": [],
+   "grows": true,
+   "repeatable": true,
+   "steps": 3,
+   "cost": {
+    "med": 3.4231035,
+    "p95": 4.979817299999999,
+    "name": "POST /owners/new"
+   },
+   "okStatus": [
+    302,
+    200
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "mỗi lần gửi thêm 1 bản ghi → dữ liệu tăng dần",
+    "phải gửi đủ trường form Owner; sai thì trả 200 (không phải 4xx)"
+   ]
+  },
+  {
+   "op": "GET /vets",
+   "handler": "VetController.showResourcesVetList",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": null,
+   "cost": {
+    "med": 1.7861905,
+    "p95": 2.1669033,
+    "name": "GET /vets"
+   },
+   "okStatus": [
+    200
+   ],
+   "verdict": "Có điều kiện",
+   "reasons": [
+    "không có liên kết nào trên giao diện dẫn tới (chỉ gọi trực tiếp)"
+   ]
+  },
+  {
+   "op": "GET /vets.html",
+   "handler": "VetController.showVetList",
+   "kind": "đọc",
+   "ids": [],
+   "grows": false,
+   "repeatable": true,
+   "steps": 1,
+   "cost": {
+    "med": 4.1065475,
+    "p95": 5.876982249999999,
+    "name": "GET /vets.html"
+   },
+   "okStatus": [
+    200,
+    302
+   ],
+   "verdict": "Đưa vào",
+   "reasons": []
+  }
+ ]
+}

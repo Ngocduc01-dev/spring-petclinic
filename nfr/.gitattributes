@@ -1,0 +1,6 @@
+# script chạy trong bash/Docker: giữ LF kể cả khi checkout trên Windows
+*.sh text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.yml text eol=lf
+Dockerfile* text eol=lf

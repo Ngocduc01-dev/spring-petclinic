@@ -1,0 +1,189 @@
+{
+ "warmSec": 60,
+ "warmPost": 20,
+ "reps": 50,
+ "pause": 0.05,
+ "ops": [
+  {
+   "name": "GET /",
+   "handler": "WelcomeController.welcome",
+   "method": "GET",
+   "url": "/",
+   "expect": 200
+  },
+  {
+   "name": "GET /owners?lastName=",
+   "handler": "OwnerController.processFindForm",
+   "method": "GET",
+   "url": "/owners?lastName=",
+   "expect": 200
+  },
+  {
+   "name": "GET /owners?lastName=Davis",
+   "handler": "OwnerController.processFindForm",
+   "method": "GET",
+   "url": "/owners?lastName=Davis",
+   "expect": 200
+  },
+  {
+   "name": "GET /owners?lastName=Franklin",
+   "handler": "OwnerController.processFindForm",
+   "method": "GET",
+   "url": "/owners?lastName=Franklin",
+   "expect": 302
+  },
+  {
+   "name": "GET /owners/1",
+   "handler": "OwnerController.showOwner",
+   "method": "GET",
+   "url": "/owners/1",
+   "expect": 200
+  },
+  {
+   "name": "GET /owners/1/edit",
+   "handler": "OwnerController.initUpdateOwnerForm",
+   "method": "GET",
+   "url": "/owners/1/edit",
+   "expect": 200
+  },
+  {
+   "name": "POST /owners/1/edit",
+   "handler": "OwnerController.processUpdateOwnerForm",
+   "method": "POST",
+   "url": "/owners/1/edit",
+   "form": {
+    "firstName": "George",
+    "lastName": "Franklin",
+    "address": "110 W. Liberty St.",
+    "city": "Madison",
+    "telephone": "6085551023"
+   },
+   "expect": 302
+  },
+  {
+   "name": "GET /owners/1/pets/1/edit",
+   "handler": "PetController.initUpdateForm",
+   "method": "GET",
+   "url": "/owners/1/pets/1/edit",
+   "expect": 200
+  },
+  {
+   "name": "POST /owners/1/pets/1/edit",
+   "handler": "PetController.processUpdateForm",
+   "method": "POST",
+   "url": "/owners/1/pets/1/edit",
+   "form": {
+    "name": "Leo",
+    "birthDate": "2010-09-07",
+    "type": "cat"
+   },
+   "expect": 302
+  },
+  {
+   "name": "GET /owners/1/pets/1/visits/new",
+   "handler": "VisitController.initNewVisitForm",
+   "method": "GET",
+   "url": "/owners/1/pets/1/visits/new",
+   "expect": 200
+  },
+  {
+   "name": "POST /owners/1/pets/1/visits/new",
+   "handler": "VisitController.processNewVisitForm",
+   "method": "POST",
+   "url": "/owners/1/pets/1/visits/new",
+   "form": {
+    "date": "{date}",
+    "description": "kham dinh ky"
+   },
+   "expect": 302
+  },
+  {
+   "name": "GET /owners/1/pets/new",
+   "handler": "PetController.initCreationForm",
+   "method": "GET",
+   "url": "/owners/1/pets/new",
+   "expect": 200
+  },
+  {
+   "name": "POST /owners/1/pets/new",
+   "handler": "PetController.processCreationForm",
+   "method": "POST",
+   "url": "/owners/1/pets/new",
+   "form": {
+    "name": "Pet{n}",
+    "birthDate": "2020-01-01",
+    "type": "cat"
+   },
+   "expect": 302
+  },
+  {
+   "name": "GET /owners/find",
+   "handler": "OwnerController.initFindForm",
+   "method": "GET",
+   "url": "/owners/find",
+   "expect": 200
+  },
+  {
+   "name": "GET /owners/new",
+   "handler": "OwnerController.initCreationForm",
+   "method": "GET",
+   "url": "/owners/new",
+   "expect": 200
+  },
+  {
+   "name": "POST /owners/new",
+   "handler": "OwnerController.processCreationForm",
+   "method": "POST",
+   "url": "/owners/new",
+   "form": {
+    "firstName": "An",
+    "lastName": "Nguyen",
+    "address": "1 Le Loi",
+    "city": "Ha Noi",
+    "telephone": "0912345678"
+   },
+   "expect": 302
+  },
+  {
+   "name": "GET /vets",
+   "handler": "VetController.showResourcesVetList",
+   "method": "GET",
+   "url": "/vets",
+   "expect": 200
+  },
+  {
+   "name": "GET /vets.html",
+   "handler": "VetController.showVetList",
+   "method": "GET",
+   "url": "/vets.html",
+   "expect": 200
+  }
+ ],
+ "growth": {
+  "pet": 7,
+  "owner": 6,
+  "post": {
+   "method": "POST",
+   "url": "/owners/6/pets/7/visits/new",
+   "form": {
+    "date": "{date}",
+    "description": "kham dinh ky"
+   }
+  },
+  "probe": [
+   "/owners/6",
+   "/owners/6/pets/7/visits/new",
+   "/owners?lastName=Coleman",
+   "/owners/2"
+  ],
+  "control": "/owners/2",
+  "levels": [
+   0,
+   250,
+   500,
+   1000,
+   2000
+  ],
+  "samples": 40
+ }
+}
