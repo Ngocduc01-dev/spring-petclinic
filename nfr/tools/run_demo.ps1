@@ -46,8 +46,8 @@ try {
         $envList += @('-e', 'WARM=15s', '-e', 'DURATION=60s')
       }
     }
-    Write-Host "== Chay k6: $Tool / $Test $(if ($Quick) {'(Che do Quick Demo)'} else {'(Thong so chuan)'}) =="
-    docker compose run --rm --service-ports @envList k6 run -o experimental-prometheus-rw "/scripts/demo/k6/${Test}.js"
+    Write-Host "== Chay k6: $Test $(if ($Quick) {'(Che do Quick Demo)'} else {'(Thong so chuan)'}) =="
+    docker compose run --rm --service-ports @envList k6 run -o experimental-prometheus-rw "/tests/${Test}/${Test}.k6.js"
   } else {
     if ($Quick) {
       if ($Test -eq '05_nfr02_step') {
@@ -61,7 +61,7 @@ try {
       Remove-Item Env:WARM_SEC, Env:DUR_SEC, Env:STAGE_SEC, Env:RATES -ErrorAction SilentlyContinue
     }
     Write-Host "== Chay Vegeta: $Test $(if ($Quick) {'(Che do Quick Demo)'} else {'(Thong so chuan)'}) =="
-    node ".\tools\demo\vegeta\${Test}.mjs"
+    node ".\tests\${Test}\${Test}.vegeta.mjs"
   }
 } finally {
   Pop-Location

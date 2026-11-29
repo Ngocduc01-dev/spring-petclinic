@@ -28,6 +28,7 @@ services:
       BASE_URL: http://petclinic:8080
     volumes:
       - ./tools:/scripts
+      - ./tests:/tests
       - ./runs:/runs
     depends_on:
       petclinic:

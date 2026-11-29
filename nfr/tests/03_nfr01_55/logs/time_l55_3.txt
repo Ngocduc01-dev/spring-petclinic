@@ -1,0 +1,4 @@
+k6_start=1795882715
+cpu_before=usage_usec 12594171 user_usec 12148882 system_usec 445288 nice_usec 0 nr_periods 136 nr_throttled 122 throttled_usec 14410455 nr_bursts 0 burst_usec 0 
+k6_end=1795883077
+cpu_after=usage_usec 81006605 user_usec 76717949 system_usec 4288655 nice_usec 0 nr_periods 3743 nr_throttled 179 throttled_usec 17725796 nr_bursts 0 burst_usec 0 
