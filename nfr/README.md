@@ -7,31 +7,33 @@ Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: côn
 ```
 nfr/
   spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, NFR-PERF-02 (v1.3, Planguage)
-  docs/                   nghiên cứu, báo cáo cuối, API docs (endpoints.html, swagger.html, openapi.json) & dashboard.html
-  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 (có cổng 5665 Web Dashboard) & Vegeta 1 vCPU / 512 MiB
+  docs/                   nghiên cứu, báo cáo cuối (BAO_CAO_TUAN_13.md) & API docs (endpoints.html, swagger.html, openapi.json)
+  monitoring/             cấu hình Prometheus + Grafana dashboard dựng sẵn (petclinic-k6-live.json) cho demo
+  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Prometheus (:9090) & Grafana (:3000)
   docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
-  tools/                  script đo nền, đo bậc thang, quét ngữ cảnh (context.mjs), OP-1 (op1.js, run_op1.sh), Vegeta, chấm (grade.mjs), demo_live.sh
+  tools/                  script đo nền, đo bậc thang, quét ngữ cảnh (context.mjs), OP-1 (op1.js, run_op1.sh), Vegeta, chấm (grade.mjs), demo_live.ps1 / .sh
   context/                ngữ cảnh trích từ mã nguồn & /actuator/mappings
   operations/             17 file mô tả chi tiết từng endpoint
   prompts/                prompt chung (Phase 4)
   runs/                   kết quả đo nền (baseline/), đo từng thao tác (ops/), kiểm thử LLM (llm/)
   results/duc/            bộ kết quả đo chính thức 3 lần đầy đủ (k6 OP-1 + Vegeta) trên máy chuẩn 4 CPU / 8 GB RAM
   HUONG_DAN_DO.md         hướng dẫn chạy đầy đủ (~3 giờ) trên Windows + Docker
-  HUONG_DAN_DEMO.md       hướng dẫn demo trực tiếp ≤ 5 phút (k6 Web Dashboard + Evidence Dashboard + API Docs)
+  HUONG_DAN_DEMO.md       hướng dẫn demo trực tiếp ≤ 5 phút với Grafana Live Dashboard (:3000)
 ```
 
 ## Kết quả chính thức (máy chuẩn 4 luồng CPU / 8 GB RAM, `results/duc/`)
 
 - **Đo nền (1 người dùng, `120 s` sau `60 s` làm nóng):** trung vị `p50 = 2,72 ms`, `p95 = 5,46 ms`, `0` lỗi (`1.170` reqs/lần).
 - **Kiểm thử chuẩn (`20 req/s`, `OP-1`, `300 s`):** trung vị `p95` `T1 = 4,61 ms`, `T2 = 8,83 ms`, `T3 = 5,89 ms`, `0` lỗi.
-- **`NFR-PERF-01` (55 & 110 req/s, ngưỡng đạt `< 800 ms`):** **Đạt mục tiêu — Đạt yêu cầu** (`p95` chậm nhất là `24,70 ms` ở nhóm tìm kiếm `T2` tại `110 req/s`, `0` lỗi).
-- **`NFR-PERF-02` (bậc thang `60 → 240 req/s`):** năng lực `140 / 110 / 140 req/s`, trung vị **`140 req/s`** (≈ `700` người dùng) → **Chấp nhận được (không ổn định 1/3)** — **Đạt yêu cầu**.
-- **Đối chứng `Vegeta 12.13.0` (`20 / 55 / 110 req/s`):** `9/9` lượt `0` lỗi, tỷ lệ `74,3% T1 / 15,2% T2 / 10,5% T3`, chênh `p95` so với `k6 1.5.0` từ `-0,36` đến `+0,73 ms`.
-- **Kiểm tự động kịch bản LLM sinh (Phase 4, `runs/llm/check.md`):** `3/3` lần chạy đạt kiểm tĩnh (cú pháp, mô hình mở, endpoint hợp lệ, không gán ngày cố định, khớp tiêu chí spec).
+- **`NFR-PERF-01` (55 & 110 req/s, ngưỡng đạt `< 800 ms`):** **Đạt mục tiêu** (`p95` chậm nhất là `24,70 ms` ở nhóm tìm kiếm `T2` tại `110 req/s`, `0` lỗi).
+- **`NFR-PERF-02` (bậc thang `60 → 240 req/s`):** năng lực `140 / 110 / 140 req/s`, trung vị **`140 req/s`** (≈ `700` người dùng) → **Chấp nhận được (không ổn định 1/3)**.
+- **Đối chứng `Vegeta 12.13.0` (`20 / 55 / 110 req/s`):** `9/9` lượt `0` lỗi, chênh `p95` so với `k6 1.5.0` dưới `1 ms` (`-0,36` đến `+0,73 ms`).
+- **Kiểm tự động kịch bản LLM sinh (Phase 4, `runs/llm/check.md`):** `3/3` lần chạy đạt kiểm tĩnh.
 
-## Xem nhanh để demo
+## Demo trực tiếp (`Prometheus + Grafana` + `API Docs`)
 
-1. Mở trực tiếp trên trình duyệt:
-   - `nfr/docs/dashboard.html`: dashboard tổng hợp biểu đồ + log từ `runs/baseline/` và `results/duc/`.
-   - `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` (kèm `openapi.json`): tài liệu 18 endpoints & schema.
-2. Demo chạy trực tiếp có **k6 Web Dashboard** (`http://localhost:5665`): xem hướng dẫn tại [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).
+1. Chạy từ PowerShell tại thư mục `nfr/`:
+   - Đo nền đúng `1 VU`, `60 s` làm nóng + `120 s` đo: `.\tools\demo_live.ps1 baseline`
+   - Demo nhanh tải đỉnh `OP-1` (`110 req/s`, `60 s`): `.\tools\demo_live.ps1 op1`
+2. Mở **`http://localhost:3000`** để xem **Grafana Live Dashboard** (`VUs`, thời lượng đo, `req/s`, `p95`, lỗi, bảng chi tiết từng endpoint).
+3. Mở `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` để trình bày danh sách API & schema. Chi tiết xem [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).

@@ -100,7 +100,7 @@ Nhóm khảo sát 17 công cụ đo tải phổ biến. Lúc đầu nhóm địn
 
 Trong quá trình chạy thử ban đầu, nhóm gặp liên tiếp 3 vấn đề thực tế và đã xử lý ngay:
 
-1. **Máy cá nhân mạnh hơn máy chuẩn:** Các lượt chạy thử đầu tiên thực hiện trên máy 16 luồng khi chưa khóa giới hạn Docker nên kết quả không đại diện cho cấu hình chung `4` luồng. Nhóm thiết lập tệp `.wslconfig` để ép giới hạn về đúng `4` luồng (lưu ý máy 8 GB RAM thật chỉ nên cấp 4 GB cho Docker để Windows không bị thiếu bộ nhớ) và xác định sẽ đo lại toàn bộ bảng kết quả mục 6 trên cấu hình chuẩn.
+1. **Máy cá nhân mạnh hơn máy chuẩn:** Các lượt thử đầu chạy trên máy 16 luồng chưa khóa giới hạn nên kết quả không đại diện cho cấu hình chung `4` luồng. Nhóm thiết lập giới hạn `4 luồng CPU / 8 GB RAM` qua tệp `.wslconfig` để đo đồng bộ.
 2. **Java mới khởi động chạy chậm:** Những lượt gửi đầu tiên ngay sau khi bật container mất gần `1 giây` vì Java chưa chạy ổn định. Nhóm thêm pha làm nóng `60 giây` ở tải nhẹ `10 req/s` trước mỗi bài đo và bỏ phần này khỏi kết quả.
 3. **Chọn mức tải cao điểm từ lần đo dò giới hạn:** Khi đo thử tăng dần tải, PetClinic xử lý rất mượt quanh `5 ms` tới mức `160 req/s`, nhưng tới `200 req/s` thì CPU của container chạm trần, tốc độ xử lý tụt xuống quanh `170 req/s` và thời gian phản hồi vọt lên `5,7 giây`. Tham khảo lý thuyết hàng đợi (`R. Jain`, 1991) và tài liệu *Capacity Planning*, nhóm thấy không thể đặt tải cao điểm sát vùng `160 req/s` (vì khi CPU vượt khoảng `70–80%` thì độ trễ tăng vọt rất nhanh). Do đó nhóm lấy tải cao điểm ở khoảng **70% mức ổn định (`110 req/s`)** và tải bình thường bằng một nửa (**`55 req/s`**).
 
@@ -118,7 +118,7 @@ Khi cho script gửi thử `36` request mẫu gồm cả dữ liệu đúng và 
 * **Gửi form sai vẫn trả mã `200`:** PetClinic hiện lại trang form kèm dòng báo lỗi chứ không trả mã `4xx`, nên với `POST` bắt buộc phải kiểm tra đúng mã chuyển hướng `302` mới tính là thành công.
 * **Ngày đặt lịch khám phải ở tương lai:** Nếu gán một ngày cố định thì qua hôm sau kịch bản sẽ hỏng, nên script luôn tự tính bằng `hôm nay + 7 ngày`.
 * **ID giả gây lỗi `500` và tên thú không được trùng trong cùng một chủ:** Script chỉ chọn các ID có thật trong dữ liệu mẫu và tự sinh tên thú mới không trùng ở mỗi lượt thêm.
-* **Càng thêm nhiều dữ liệu trang càng chậm:** Thử thêm nhiều lịch khám vào cùng một thú cho thấy cứ thêm `1.000` lịch khám thì trang chi tiết chủ nuôi chậm đi khoảng `11,5 ms`. Vì thế **trước mỗi bài đo bắt buộc phải khởi động lại PetClinic** để dữ liệu quay về trạng thái ban đầu.
+* **Dữ liệu tăng làm trang chậm dần:** Cứ thêm `1.000` lịch khám thì trang chủ nuôi chậm đi khoảng `11,5 ms`, nên trước mỗi bài đo phải khởi động lại PetClinic để dữ liệu quay về trạng thái ban đầu.
 
 ### 5.6. Xây dựng kịch bản người dùng `OP-1` và chốt các ngưỡng đo
 
@@ -169,22 +169,18 @@ Khi đưa `OP-1` vào kịch bản chạy thật, nếu bắt k6 giả lập đ�
 
 Toàn bộ quá trình chạy 4 bài đo (`20`, `55`, `110 req/s` và tăng bậc `60 → 240 req/s`, mỗi bài `3` lần, tự khởi động lại PetClinic giữa mỗi lượt) được gộp vào một script tự động. Sau đó nhóm chạy lại 3 mức cố định bằng **Vegeta** để kiểm tra chéo xem kết quả có bị lệch do riêng công cụ k6 hay không. Cuối cùng, script chấm điểm tự đọc log, loại các lượt bị quá tải ở phía công cụ gửi (CPU k6 vượt `80%` hoặc bỏ lượt quá `1%`), lấy trung vị `3` lần và xuất bảng kết luận.
 
-### 5.8. Công cụ trực quan hóa và chuẩn bị bằng chứng demo
+### 5.8. Công cụ theo dõi trực tiếp khi demo (`Prometheus + Grafana`)
 
-Ban đầu nhóm cân nhắc gắn thêm **Prometheus + Grafana** để vẽ biểu đồ theo dõi trong lúc chạy tải. Tuy nhiên, vì máy chuẩn của nhóm chỉ có `4 luồng CPU / 8 GB RAM` (PetClinic giới hạn `1 vCPU`), việc chạy thêm một cụm container giám sát liên tục sẽ cạnh tranh CPU với ứng dụng cần đo và làm méo độ trễ. Do đó, nhóm tách rõ làm hai phần:
+Khi đo chính thức để lấy số liệu báo cáo, nhóm **không** bật thêm hệ thống giám sát nặng vì máy chuẩn chỉ có `4 luồng CPU / 8 GB RAM` (PetClinic giới hạn `1 vCPU`), tránh việc container giám sát giành CPU làm sai độ trễ. Thay vào đó, nhóm tách rõ hai chế độ:
 
-* **Trong lúc đo chính thức:** chỉ ghi số liệu gọn nhẹ bằng đầu ra JSON của **k6**, CSV từng request của **Vegeta**, `docker stats` mỗi `2 s` và bộ đếm `cpu.stat` của Docker.
-* **Khi trực quan hóa và demo trước lớp:**
-  * Dùng **k6 Web Dashboard** (tính năng có sẵn của `grafana/k6:1.5.0` bật qua biến môi trường `K6_WEB_DASHBOARD=true`, mở cổng `5665`): khi chạy lại bài demo ngắn trên lớp, trình duyệt hiển thị trực tiếp số lượng `VU` (`1` người dùng ở đo nền hoặc mô hình mở ở `OP-1`), thời gian chạy (`120 s`), tốc độ gửi (`req/s`), độ trễ `p95` và xuất báo cáo HTML chính chủ của k6 mà không phải cài thêm container ngoài.
-  * Xây dựng bộ trang web tĩnh (`docs/endpoints.html`, `docs/swagger.html`, `docs/dashboard.html`) đọc trực tiếp từ danh sách API quét được và toàn bộ log/JSON/CSV thật đã đo (`runs/baseline/`, `results/duc/`), giúp đối chiếu ngay khi demo từng bảng số liệu trong báo cáo.
+* **Lúc đo chính thức:** chỉ lưu file JSON của `k6`, CSV của `Vegeta` và `docker stats`.
+* **Lúc demo trực tiếp:** bật thêm **Prometheus + Grafana** (`--profile demo`), đẩy trực tiếp số liệu từ `k6` sang Grafana ở cổng `3000`. Dashboard được cấu hình sẵn các biểu đồ theo dõi thời gian thực: số người dùng ảo (`1 VU` ở đo nền), thời gian chạy (`120 s`), tốc độ `req/s`, độ trễ `p95` so với ngưỡng `800 ms` và tỷ lệ lỗi.
 
 ## 6. Kết quả
 
-Các bài đo chính thức theo `OP-1` (`6.2` – `6.5`) được chạy đầy đủ trên cấu hình chuẩn **4 luồng CPU / 8 GB RAM** (`results/duc/`, ghi nhận `.wslconfig` `processors=4, memory=8GB`, container PetClinic `1 vCPU / 1 GiB`). Riêng bài đo nền 1 người dùng (`6.1`) sử dụng bộ `3` lượt đo trước đó trên máy `i5-12500H` (cùng giới hạn `PetClinic 1 vCPU / 1 GiB`, lúc rảnh PetClinic chỉ dùng `5,9–6,9%` CPU).
+Kết quả từ `6.2` đến `6.5` đo trên cấu hình chuẩn `4 luồng CPU / 8 GB RAM`; riêng `6.1` dùng `3` lượt đo nền trước đó (`PetClinic 1 vCPU` chỉ dùng ~`6–7%` CPU).
 
-### 6.1. Đo nền (1 người dùng, `60 s` làm nóng + `120 s` đo)
-
-Mỗi lượt chạy cấu hình `1` người dùng ảo (`constant-vus: 1`), lặp vòng 10 thao tác và nghỉ `1 s` giữa mỗi vòng, phát sinh `1.170` request trong `120 s` (`≈ 9,75 req/s`).
+### 6.1. Đo nền (1 người dùng, `120 s`)
 
 | Lần          | p50 (ms) | p95 (ms) | Lỗi           |
 | :----------: | :------: | :------: | :-----------: |
@@ -192,6 +188,8 @@ Mỗi lượt chạy cấu hình `1` người dùng ảo (`constant-vus: 1`), l�
 | 2            | 2,72     | 5,59     | 0 (0,00%)     |
 | 3            | 2,73     | 5,46     | 0 (0,00%)     |
 | **Trung vị** | **2,72** | **5,46** | **0 (0,00%)** |
+
+Mỗi lượt chạy `1` người dùng ảo trong `120 s` (sau `60 s` làm nóng), gửi `1.170` request (`~9,75 req/s`) với `0%` lỗi; trung vị `p95 = 5,46 ms` được dùng làm mốc nền lúc rảnh.
 
 ### 6.2. Kiểm thử chuẩn (`20 req/s` theo `OP-1`, `300 s`)
 
@@ -201,6 +199,8 @@ Mỗi lượt chạy cấu hình `1` người dùng ảo (`constant-vus: 1`), l�
 | 2            | 6.001      | 0     | 4,61                    | 8,74                     | 6,15              | 2,0            |
 | 3            | 6.001      | 0     | 4,68                    | 8,83                     | 5,89              | 2,2            |
 | **Trung vị** | **6.001**  | **0** | **4,61**                | **8,83**                 | **5,89**          | **2,2**        |
+
+Kịch bản `OP-1` chạy ổn định, `0` lỗi và công cụ gửi tải `k6` chỉ dùng tối đa `2,2%` CPU.
 
 ### 6.3. `NFR-PERF-01` (Thời gian phản hồi dưới tải theo `OP-1`)
 
@@ -213,18 +213,18 @@ Mỗi lượt chạy cấu hình `1` người dùng ảo (`constant-vus: 1`), l�
 | 110         | T2: GET /owners tìm  | 24,70      | 22,65      | 29,03      | **24,70**     | Đạt mục tiêu  | 775              |
 | 110         | T3: POST lưu dữ liệu | 4,07       | 4,13       | 5,17       | **4,13**      | Vượt mục tiêu | 796              |
 
-**Kết luận `NFR-PERF-01`: Đạt mục tiêu — Đạt yêu cầu.** Cả `6/6` tiêu chí đều có `0` lỗi và đạt từ mức *Đạt mục tiêu* trở lên (`p95` chậm nhất là `24,70 ms` ở nhóm tìm kiếm `T2` tại tải cao điểm `110 req/s`, vẫn thấp hơn rất nhiều so với ngưỡng `800 ms` và chừa lại tối thiểu `775 ms` cho đường mạng).
+**Kết luận `NFR-PERF-01`: Đạt mục tiêu (Đạt yêu cầu).** Cả `6` tiêu chí đều không lỗi; chậm nhất là nhóm tìm kiếm `T2` ở tải `110 req/s` (`24,70 ms`), thấp hơn rất xa ngưỡng đạt `800 ms` và còn dư ít nhất `775 ms` cho đường mạng.
 
 ### 6.4. `NFR-PERF-02` (Năng lực chịu tải theo `OP-1`)
 
-| Lần          | Năng lực chịu tải (req/s) | ≈ Người dùng | Bậc vượt ngưỡng (req/s)                                    |
-| :----------: | :-----------------------: | :----------: | :--------------------------------------------------------: |
-| 1            | 140                       | ~700         | 150 (`p95 = 1.446–10.001 ms`, CPU 98,3%)                   |
-| 2            | 110                       | ~550         | 120 *(vấp sớm ở bậc 120 rồi hồi ở 130–140, gãy hẳn ở 150)* |
-| 3            | 140                       | ~700         | 150 (`p95 = 2.300–10.001 ms`, CPU 99,3%)                   |
-| **Trung vị** | **140**                   | **~700**     | **150**                                                    |
+| Lần          | Năng lực đạt (req/s) | ≈ Người dùng | Mức                |
+| :----------: | :------------------: | :----------: | :----------------- |
+| 1            | 140                  | ~700         | Chấp nhận được     |
+| 2            | 110                  | ~550         | Không đạt          |
+| 3            | 140                  | ~700         | Chấp nhận được     |
+| **Trung vị** | **140**              | **~700**     | **Chấp nhận được** |
 
-**Kết luận `NFR-PERF-02`: Chấp nhận được (không ổn định 1/3) — Đạt yêu cầu.** Trên máy chuẩn `4` luồng CPU, trung vị năng lực đạt `140 req/s` (`> 110 req/s`). Do lần 2 bị vấp ở bậc `120` (mặc dù bậc `130` và `140` chạy ổn trở lại, quy tắc chấm tính liên tiếp từ dưới lên chỉ ghi nhận `110 req/s`) nên kết luận ghi chú *không ổn định (1/3)*. Điều này cũng cho thấy trên máy chuẩn `4` luồng CPU, tải `110 req/s` đang dùng tới **~79% năng lực** thay vì `70%` như khi dò trên máy `16` luồng.
+**Kết luận `NFR-PERF-02`: Chấp nhận được – không ổn định 1/3 (Đạt yêu cầu).** Ở lần 1 và 3, hệ thống giữ được `p95 < 800 ms` tới `140 req/s` rồi mới nghẽn CPU (`98–99%`) ở `150 req/s`. Riêng lần 2 bị vấp ở bậc `120 req/s` (rồi chạy bình thường lại ở `130–140 req/s`), nên theo quy tắc chấm liên tiếp chỉ tính `110 req/s` và ghi chú không ổn định.
 
 ### 6.5. Đối chứng k6 và Vegeta (cùng `OP-1`)
 
@@ -240,22 +240,20 @@ Mỗi lượt chạy cấu hình `1` người dùng ảo (`constant-vus: 1`), l�
 | 110            | T2: GET /owners tìm  | 24,70       | 25,12           | +0,42           |
 | 110            | T3: POST lưu dữ liệu | 4,13        | 4,49            | +0,36           |
 
-Cả `9/9` lượt chạy đối chứng bằng **Vegeta 12.13.0** (`6.000`, `16.500`, `33.000` request) đều ghi nhận `0` lỗi, đúng tỷ lệ `74,3% T1 / 15,2% T2 / 10,5% T3`, và chênh lệch trung vị `p95` so với `k6 1.5.0` đều nhỏ hơn `1 ms` (`-0,36` đến `+0,73 ms`).
+Cả `9` lượt Vegeta đều có `0` lỗi và chênh lệch `p95` so với k6 nhỏ hơn `1 ms` (`-0,36` đến `+0,73 ms`), xác nhận số đo của k6 là chính xác.
 
 ## 7. Giới hạn
 
-* **Đo trong mạng nội bộ Docker (`< 1 ms`):** chưa có độ trễ mạng Internet thật từ người dùng tới máy chủ, nên bảng kết quả ghi kèm cột `Dư cho mạng` (`800 - p95`).
-* **Dữ liệu mẫu nhỏ:** mới có `10` chủ nuôi và `13` thú cưng lúc khởi động; hệ thống thật nhiều dữ liệu hơn sẽ truy vấn chậm hơn.
-* **Hồ sơ `OP-1` là giả định:** tỷ lệ 6 tác vụ và thời gian nghỉ `5 giây` do nhóm tự xây dựng vì ứng dụng mẫu không có nhật ký truy cập thật.
-* **Mức tải cao điểm `110 req/s` cần hiệu chỉnh theo cấu hình `4` luồng:** mức `110 req/s` ban đầu suy ra từ `70%` của lần đo thử `160 req/s` trên máy `16` luồng; trên máy chuẩn `4` luồng năng lực thực tế là `140 req/s`, nên tải `110 req/s` tương đương ~`79%` năng lực (hơi sát ngưỡng bão hòa, lý giải hiện tượng vấp ở lần 2 bậc `120`). Theo đúng quy tắc `70%`, tải cao điểm an toàn cho máy `4` luồng nên đặt ở khoảng `100 req/s`.
-* **Ảnh hưởng nối tiếp ở bài tăng bậc:** các bậc `60 → 240 req/s` chạy liền nhau không khởi động lại container giữa từng bậc nên dữ liệu ghi thêm ở bậc trước có thể làm bậc sau nặng hơn một chút; ngoài ra ngưỡng *Giới hạn dùng được* (`55 req/s`) nằm thấp hơn bậc xuất phát (`60 req/s`).
-* **Một cấu hình hạ tầng:** mới đo cố định ở `1 vCPU / 1 GB RAM`, chưa thử tăng giảm tài nguyên.
+* **Đo trong mạng nội bộ Docker (`< 1 ms`):** chưa cộng độ trễ mạng Internet thật, nên bảng kết quả ghi kèm phần `Dư cho mạng`.
+* **Dữ liệu mẫu nhỏ:** mới có `10` chủ nuôi và `13` thú cưng; dữ liệu thật lớn hơn sẽ truy vấn chậm hơn.
+* **Hồ sơ `OP-1` là giả định:** tỷ lệ 6 tác vụ và thời gian nghỉ `5 s` do nhóm tự xây dựng vì thiếu log truy cập thật.
+* **Mức tải đỉnh `110 req/s` hơi sát trần ở máy 4 luồng:** `110 req/s` chiếm ~`79%` năng lực thực tế (`140 req/s`), lý giải việc lần 2 vấp nhẹ ở `120 req/s`; nếu đặt đúng mức `70%` cho máy `4` luồng thì tải đỉnh an toàn là `100 req/s`.
+* **Bài tăng bậc chạy nối tiếp:** không khởi động lại PetClinic giữa từng bậc `60 → 240 req/s`.
+* **Một cấu hình hạ tầng:** mới đo cố định ở `1 vCPU / 1 GB RAM`.
 
 ## 8. Kết luận
 
-Nhóm đã hoàn tất toàn bộ quy trình kiểm thử yêu cầu phi chức năng về hiệu năng chịu tải cho **Spring PetClinic** trên cấu hình máy chuẩn `4 luồng CPU / 8 GB RAM`: từ việc cụ thể hóa 2 chỉ tiêu `NFR-PERF-01` và `NFR-PERF-02` theo chuẩn ISO/IEC 25010, ISO/IEC/IEEE 29148 và mẫu Planguage; tự động quét mã nguồn để xây dựng hồ sơ người dùng `OP-1`; xử lý các bẫy thực tế khi đo (tránh *coordinated omission* bằng `k6`, làm nóng Java, reset dữ liệu sạch trước mỗi lượt) cho tới chạy đủ `3` lần từng kịch bản và đối chứng chéo bằng `Vegeta`.
-
-Kết quả thực tế cho thấy **PetClinic đạt cả hai yêu cầu đã đề ra**: **`NFR-PERF-01`** đạt mức **Đạt mục tiêu** (cao nhất là `24,70 ms` ở tải cao điểm `110 req/s`, `0` lỗi) và **`NFR-PERF-02`** đạt mức **Chấp nhận được (không ổn định 1/3)** với năng lực chịu tải `140 req/s` (≈ `700` người dùng đồng thời), khớp với kết quả đối chứng của `Vegeta` với độ lệch dưới `1 ms`.
+Nhóm đã hoàn tất bài kiểm thử hiệu năng chịu tải cho **Spring PetClinic** trên cấu hình chuẩn `4 luồng CPU / 8 GB RAM`: từ đặc tả `NFR-PERF-01` và `NFR-PERF-02` theo chuẩn ISO/Planguage, quét mã nguồn để dựng kịch bản `OP-1`, tới đo lặp `3` lần bằng `k6` và đối chứng bằng `Vegeta`. Cả hai yêu cầu đều **đạt**: **`NFR-PERF-01`** ở mức **Đạt mục tiêu** (`24,70 ms < 800 ms`, `0` lỗi) và **`NFR-PERF-02`** ở mức **Chấp nhận được – không ổn định 1/3** với năng lực `140 req/s` (`≈ 700` người dùng).
 
 ## Tài liệu tham khảo
 
@@ -309,20 +307,19 @@ Kết quả thực tế cho thấy **PetClinic đạt cả hai yêu cầu đã �
 
 Repo: [https://github.com/Ngocduc01-dev/spring-petclinic](https://github.com/Ngocduc01-dev/spring-petclinic) (nhánh `nfr-phase1-3`, thư mục `nfr/`).
 
-| Đường dẫn                                                       | Nội dung                                                               |
-| :-------------------------------------------------------------- | :--------------------------------------------------------------------- |
-| `spec/NFR-PERF.md`                                              | Bản đặc tả `NFR-PERF-01` và `NFR-PERF-02`                              |
-| `docker-compose.yml`, `docker/`                                 | Cấu hình container và giới hạn tài nguyên cho PetClinic, k6 và Vegeta  |
-| `tools/context.mjs`, `tools/ops.mjs`, `tools/operations.mjs`    | Script tự quét endpoint, dữ liệu form và đường đi giữa các trang       |
-| `operations/`                                                   | Chi tiết từng endpoint                                                 |
-| `tools/op1.js`, `tools/run_op1.sh`                              | Kịch bản k6 theo `OP-1` và script chạy 4 bài × 3 lần                   |
-| `tools/vegeta.mjs`                                              | Kịch bản chạy đối chứng bằng Vegeta                                    |
-| `tools/grade.mjs`                                               | Script tổng hợp số liệu và tự động chấm mức đạt                        |
-| `tools/demo_live.sh`, `HUONG_DAN_DEMO.md`                       | Kịch bản demo trực tiếp (`k6 Web Dashboard` cổng `5665`) và checklist  |
-| `docs/endpoints.html`, `docs/swagger.html`, `docs/openapi.json` | Tài liệu 18 endpoint, schema form và dữ liệu mẫu mở trực tiếp trên web |
-| `docs/dashboard.html`                                           | Dashboard đối chiếu log, VU, thời lượng và số liệu đo thật             |
-| `HUONG_DAN_DO.md`                                               | Hướng dẫn cài `.wslconfig` và lệnh chạy lại từng bước                  |
-| `runs/`, `results/duc/`                                         | Kết quả đo nền, đo thô k6 + Vegeta trên cấu hình chuẩn `4 CPU / 8 GB`  |
+| Đường dẫn                                                       | Nội dung                                                                        |
+| :-------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| `spec/NFR-PERF.md`                                              | Bản đặc tả `NFR-PERF-01` và `NFR-PERF-02`                                       |
+| `docker-compose.yml`, `docker/`                                 | Cấu hình container và giới hạn tài nguyên cho PetClinic, k6 và Vegeta           |
+| `tools/context.mjs`, `tools/ops.mjs`, `tools/operations.mjs`    | Script tự quét endpoint, dữ liệu form và đường đi giữa các trang                |
+| `operations/`                                                   | Chi tiết từng endpoint                                                          |
+| `tools/op1.js`, `tools/run_op1.sh`                              | Kịch bản k6 theo `OP-1` và script chạy 4 bài × 3 lần                            |
+| `tools/vegeta.mjs`                                              | Kịch bản chạy đối chứng bằng Vegeta                                             |
+| `tools/grade.mjs`                                               | Script tổng hợp số liệu và tự động chấm mức đạt                                 |
+| `tools/demo_live.sh`, `tools/demo_live.ps1`, `monitoring/`      | Stack `Prometheus + Grafana` và script demo trực tiếp (`1 VU / 120 s` & `OP-1`) |
+| `docs/endpoints.html`, `docs/swagger.html`, `docs/openapi.json` | Tài liệu 18 endpoint, schema form và dữ liệu mẫu mở trực tiếp trên web          |
+| `HUONG_DAN_DO.md`, `HUONG_DAN_DEMO.md`                          | Hướng dẫn đo đầy đủ trên `.wslconfig` và hướng dẫn demo `≤ 5 phút`              |
+| `runs/`, `results/duc/`                                         | Kết quả đo nền, đo thô k6 + Vegeta trên cấu hình chuẩn `4 CPU / 8 GB`           |
 
 ## Phụ lục C. Danh sách endpoint của PetClinic
 

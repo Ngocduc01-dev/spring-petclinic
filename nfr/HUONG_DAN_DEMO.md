@@ -1,53 +1,48 @@
-# Hướng dẫn Demo trên lớp (≤ 5 phút) và Đối chiếu Bằng chứng
+# Hướng dẫn Demo trên lớp (≤ 5 phút) — Live Grafana + Prometheus + API Docs
 
-Tài liệu này liệt kê trình tự demo ngắn gọn trên lớp và nơi mở bằng chứng cho từng số liệu trong báo cáo (`nfr/docs/BAO_CAO_TUAN_13.md`).
-
----
-
-## 1. Bộ trang web & tài liệu mở sẵn trước khi lên trình bày
-
-Mở sẵn 3 trang tĩnh (mở trực tiếp qua `file://`, không cần chạy backend hay mạng khi dùng bản offline):
-
-1. **`nfr/docs/dashboard.html`** — **Evidence Dashboard** (tổng hợp toàn bộ số liệu đo thật đã chạy 3 giờ trên cấu hình chuẩn `4 CPU / 8 GB RAM`):
-   - Tab **Tổng quan**: kết quả `NFR-PERF-01` (**Đạt mục tiêu**) & `NFR-PERF-02` (**Chấp nhận được — `140 req/s`**), bảng cấu hình **số VUs và thời lượng** của từng file script k6.
-   - Tab **Đo nền (`1 VU, 120s`)**: chứng minh trực tiếp từ `runs/baseline/summary_1..3.json` & `stats_1..3.csv` đúng **`vus: 1`**, đúng **`60s` làm nóng + `120s` đo**, **`1.170` reqs (`9,75 req/s`)**, **`p95 = 5,46 ms`**, `0%` lỗi, kèm biểu đồ CPU/RAM theo từng `2s`.
-   - Tab **Kiểm thử chuẩn & NFR-PERF-01**: đối chiếu `20`, `55`, `110 req/s`, số `vus_max` k6 mở rộng (`30–33` / `65–66` / `120–140`), tỷ lệ `74,3% T1 / 15,2% T2 / 10,5% T3`, và bộ đếm hãm CPU Docker.
-   - Tab **NFR-PERF-02 (Bậc thang)**: biểu đồ đường từ `60 → 240 req/s` thấy rõ thông lượng tụt và `p95` dựng đứng khi PetClinic chạm trần `98–100%` của `1 vCPU` tại bậc `150 req/s` (và lý giải lần 2 vấp bậc `120`).
-   - Tab **Đối chứng Vegeta**: so sánh 9 lượt `Vegeta 12.13.0` với `k6 1.5.0` (chênh lệch `< 1 ms`, `0` lỗi).
-   - Tab **Log & Cấu hình thật**: `docker_limit.txt` (`.wslconfig` `processors=4, memory=8GB`), `machine.txt`, `run.log` và kiểm tra Phase 4 LLM (`3/3` kịch bản sinh đạt kiểm tĩnh).
-2. **`nfr/docs/endpoints.html`** (và **`nfr/docs/swagger.html`** / **`openapi.json`**) — **API Docs**:
-   - Dùng để chứng minh đủ **17 MVC endpoints** (+ `/actuator/health`), 3 form schemas (`Owner`, `Pet`, `Visit`), các bẫy validate (form lỗi trả `200`, thành công trả `302`, ngày khám `> hôm nay`), dữ liệu mẫu `10` chủ / `13` thú và `56` luồng chuyển trang làm cơ sở dựng `OP-1`.
+Tài liệu này hướng dẫn bật bộ công cụ live dashboard thật (`Prometheus + Grafana + k6`) khi demo trên lớp, đồng thời đối chiếu với API Docs và số liệu đã đo.
 
 ---
 
-## 2. Demo chạy trực tiếp bằng công cụ (`k6 Web Dashboard`) — ~3 phút
+## 1. Kiến trúc công cụ khi demo (`--profile demo`)
 
-Trước khi demo, đảm bảo **Docker Desktop** đang mở (`Engine running`). Mở **Git Bash** tại thư mục `nfr/`:
+- **Khi đo chính thức (`run_op1.sh`):** Không bật Prometheus/Grafana để tránh giành CPU với PetClinic trên máy `4 CPU / 8 GB RAM`.
+- **Khi demo trước lớp (`demo_live.ps1` / `demo_live.sh`):** Bật cặp **Prometheus 2.55.1 + Grafana 11.3.1** (đã cài sẵn dashboard `petclinic-k6-live.json`), đẩy metric từ `k6 1.5.0` sang theo từng giây qua `-o experimental-prometheus-rw`.
+- Ngoài ra vẫn mở song song:
+  - **Grafana Live Dashboard:** `http://localhost:3000` *(mở thẳng vào dashboard, không cần đăng nhập)*
+  - **k6 Web Dashboard:** `http://localhost:5665` *(hiển thị khi k6 đang chạy)*
+  - **API Docs (`18` endpoints + schemas + seed data):** `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html`
 
-### Kịch bản A: Demo đúng bài Đo nền (`1 VU`, `60s` làm nóng + `120s` đo)
-```bash
-MSYS_NO_PATHCONV=1 bash tools/demo_live.sh baseline
+---
+
+## 2. Chạy demo trực tiếp (~1,5 đến 3 phút)
+
+Mở **PowerShell** tại `E:\Code\spring-petclinic\nfr` (đảm bảo Docker Desktop đang chạy):
+
+### Kịch bản A: Demo đúng bài Đo nền (`1 VU`, `60s` làm nóng + `120s` đo = 3 phút)
+```powershell
+.\tools\demo_live.ps1 baseline
 ```
-Ngay khi dòng chữ `Mở trình duyệt xem trực tiếp tại: http://localhost:5665` hiện ra:
-- Mở tab trình duyệt vào **`http://localhost:5665`** (**k6 Web Dashboard** chính chủ của `grafana/k6:1.5.0`) để giảng viên thấy:
-  - Đúng **`1` Virtual User (`constant-vus`)** đang chạy;
-  - Đúng **`60s` làm nóng + `120s` đo**, tốc độ **`~9,75 req/s`**, `0%` lỗi;
-  - Hết giờ, file báo cáo HTML chính chủ k6 tự xuất tại `nfr/runs/demo/k6_baseline_report.html`.
+Mở trình duyệt **`http://localhost:3000`** để giảng viên xem trực tiếp trên **Grafana**:
+- **Số người dùng ảo (`VUs`):** giữ đúng mức **`1`** xuyên suốt.
+- **Thời gian pha đo:** hiển thị đúng **`120 s`** (tách rõ sau `60 s` làm nóng trên biểu đồ tốc độ theo pha).
+- **Tốc độ gửi:** khoảng **`9,75 req/s`** (`1.170` requests trong `120 s`).
+- **Độ trễ `p95` & tỷ lệ đạt:** `p95` chỉ vài `ms` (`< 800 ms`), `100%` check đạt (`0%` lỗi).
 
-### Kịch bản B: Demo nhanh tải đỉnh `OP-1` (`110 req/s`, `60s`) — ~1,5 phút
-```bash
-MSYS_NO_PATHCONV=1 bash tools/demo_live.sh op1
+### Kịch bản B: Demo nhanh `OP-1` ở tải đỉnh `110 req/s` (`15s` làm nóng + `60s` đo = 75 giây)
+```powershell
+.\tools\demo_live.ps1 op1
 ```
-Mở `http://localhost:5665` để xem mô hình mở (`constant-arrival-rate`) giữ chặt tốc độ **`110 req/s`**, k6 tự điều chỉnh VUs, `p95` giữ ở mức vài chục `ms` (< ngưỡng `800 ms`).
+Trên **Grafana** (`http://localhost:3000`) sẽ thấy:
+- `k6` giữ tốc độ **`110 req/s`** bằng mô hình mở.
+- Biểu đồ `p95` tách rõ 3 nhóm `T1 (GET trang)`, `T2 (GET /owners tìm)`, `T3 (POST lưu)` đều nằm dưới vạch đỏ `800 ms`.
+- Bảng dưới cùng liệt kê `p95` và số request của từng endpoint.
+
+*(Nếu chạy bằng Git Bash trên Windows: dùng `E:\GIT\Git\bin\bash.exe tools/demo_live.sh baseline` hoặc `op1`.)*
 
 ---
 
-## 3. Checklist trả lời câu hỏi phản biện nhanh
-
-| Câu hỏi có thể gặp | Mở gì & trả lời ngắn |
-| :--- | :--- |
-| **"Làm sao biết đúng 1 user, 120s, mấy req/s khi đo nền?"** | Mở tab **Đo nền** trong `dashboard.html` (hoặc chạy `demo_live.sh baseline` xem `http://localhost:5665`): script `baseline.js` cấu hình `constant-vus` với `vus: 1`, `warmup: 60s`, `measure: 120s` → tổng `1.170` request trong pha đo = `9,75 req/s`, `0` lỗi. |
-| **"Tại sao không dùng Prometheus + Grafana?"** | Trên máy chuẩn `4 CPU / 8 GB RAM` (PetClinic chỉ được `1 vCPU`), chạy thêm cụm Prometheus + Grafana lúc đo sẽ giành CPU làm méo độ trễ. Nhóm dùng `docker stats` + `cpu.stat` + JSON/CSV lúc đo chính thức, và bật **k6 Web Dashboard** (tích hợp sẵn, rất nhẹ) khi cần xem biểu đồ trực tiếp lúc demo. |
-| **"Danh sách endpoint và tải OP-1 lấy ở đâu ra?"** | Mở `endpoints.html` / `swagger.html`: quét tự động từ 6 controller Java và khớp `/actuator/mappings` (`17/17`), bỏ `/oups` (cố ý lỗi 500) và `/vets` (JSON không có link UI), giữ `15` route chia `T1/T2/T3`. |
-| **"Tại sao k6 OP-1 không cần giữ 550 VU ngủ 5s?"** | `op1.js` dùng mô hình mở `constant-arrival-rate` (`preAllocatedVUs: 20/55/110`, `maxVUs: 400`) để giữ tốc độ đến `20/55/110 req/s` ổn định (thực tế k6 chỉ mở `30–140` VUs), tránh k6 tự hụt RAM `512 MiB` mà phía PetClinic vẫn nhận đúng lưu lượng. |
-| **"Sao biết số liệu k6 không bị sai lệch?"** | Mở tab **Đối chứng Vegeta** trong `dashboard.html` (`results/duc/vegeta/result.md`): chạy độc lập bằng `Vegeta 12.13.0` cho 20/55/110 req/s, `0` lỗi, chênh lệch `p95` so với k6 dưới `1 ms`. |
+## 3. Tắt stack demo sau khi trình bày xong
+```powershell
+docker compose --profile demo down
+```

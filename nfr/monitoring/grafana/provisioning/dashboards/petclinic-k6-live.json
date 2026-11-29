@@ -1,0 +1,207 @@
+{
+  "uid": "petclinic-k6-live",
+  "title": "Spring PetClinic - NFR Live Demo (k6 + Prometheus)",
+  "tags": ["petclinic", "k6", "nfr"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Số người dùng ảo (VUs đỉnh phiên)",
+      "description": "Đo nền = 1 VU (constant-vus). OP-1 tự co giãn để giữ đúng req/s.",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "max_over_time(k6_vus[$__range])", "legendFormat": "VUs", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "decimals": 0 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tốc độ gửi pha đo (req/s)",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "last_over_time((sum(rate(k6_http_reqs_total{scenario=~\"measure|r.*\"}[10s])) > 0)[$__range:5s])", "legendFormat": "req/s", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Thời gian pha đo (s)",
+      "description": "Số giây thực tế phát request ở pha measure (Đo nền = 120s).",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "count_over_time((sum(increase(k6_http_reqs_total{scenario=~\"measure|r.*\"}[2s])) > 0)[$__range:1s])", "legendFormat": "Giây đo", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 0 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tổng Request (pha đo)",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(max_over_time(k6_http_reqs_total{scenario=~\"measure|r.*\"}[$__range]))", "legendFormat": "Reqs", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "decimals": 0 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none" }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "p95 Phản hồi pha đo (ms)",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "last_over_time((max(k6_http_req_duration_p95{scenario=~\"measure|r.*\"}) * 1000)[$__range:5s])", "legendFormat": "p95", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 100 },
+              { "color": "red", "value": 800 }
+            ]
+          }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Tỷ lệ kiểm tra đạt (%)",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "last_over_time((min(k6_checks_rate{scenario=~\"measure|r.*\"}) * 100)[$__range:5s])", "legendFormat": "Pass %", "refId": "A" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 99.9 }
+            ]
+          }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none" }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Biểu đồ Virtual Users theo thời gian",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "k6_vus", "legendFormat": "VUs đang chạy", "refId": "A" },
+        { "expr": "k6_vus_max", "legendFormat": "VUs cấp phát max", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Tốc độ gửi theo pha (req/s): Làm nóng vs Pha đo chính",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(rate(k6_http_reqs_total{scenario=~\"warm.*\"}[5s]))", "legendFormat": "Làm nóng (warmup)", "refId": "A" },
+        { "expr": "sum(rate(k6_http_reqs_total{scenario=~\"measure|r.*\"}[5s]))", "legendFormat": "Pha đo (measure)", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0, "custom": { "lineWidth": 2, "fillOpacity": 20 } } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Độ trễ pha đo p50 / p95 / p99 (ms) - Ngưỡng Fail 800 ms",
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "avg(k6_http_req_duration_p50{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "p50 (ms)", "refId": "A" },
+        { "expr": "max(k6_http_req_duration_p95{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "p95 max (ms)", "refId": "B" },
+        { "expr": "max(k6_http_req_duration_p99{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "p99 max (ms)", "refId": "C" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": { "lineWidth": 2, "thresholdsStyle": { "mode": "line" } },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 800 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "OP-1: p95 tách 3 nhóm T1 (GET trang) / T2 (GET /owners) / T3 (POST lưu)",
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "max(k6_rt_T1_p95{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "T1 (GET trang/form)", "refId": "A" },
+        { "expr": "max(k6_rt_T2_p95{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "T2 (GET /owners tìm)", "refId": "B" },
+        { "expr": "max(k6_rt_T3_p95{scenario=~\"measure|r.*\"}) * 1000", "legendFormat": "T3 (POST lưu)", "refId": "C" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "min": 0, "custom": { "lineWidth": 2 } } }
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Chi tiết từng Endpoint ở pha đo (số request & p95 ms)",
+      "gridPos": { "x": 0, "y": 18, "w": 16, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "max_over_time(k6_http_reqs_total{scenario=~\"measure|r.*\"}[$__range])", "format": "table", "instant": true, "refId": "A" },
+        { "expr": "last_over_time(k6_http_req_duration_p95{scenario=~\"measure|r.*\"}[$__range]) * 1000", "format": "table", "instant": true, "refId": "B" }
+      ],
+      "transformations": [
+        { "id": "seriesToColumns", "options": { "byField": "name" } },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time 1": true, "Time 2": true, "__name__ 1": true, "__name__ 2": true, "expected_response 1": true, "expected_response 2": true, "proto 1": true, "proto 2": true, "scenario 1": true, "scenario 2": true, "stage 1": true, "stage 2": true, "phase 1": true, "phase 2": true, "url 1": true, "url 2": true, "method 2": true, "status 2": true },
+            "renameByName": { "name": "Endpoint", "method 1": "Method", "status 1": "Status", "Value #A": "Requests", "Value #B": "p95 (ms)" }
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Lượt bị bỏ (dropped_iterations) & Lỗi HTTP",
+      "gridPos": { "x": 16, "y": 18, "w": 8, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum(k6_dropped_iterations_total)", "legendFormat": "Bỏ lượt (dropped)", "refId": "A" },
+        { "expr": "max(k6_http_req_failed_rate) * 100", "legendFormat": "Tỷ lệ lỗi (%)", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "min": 0, "custom": { "lineWidth": 2 } } }
+    }
+  ]
+}
