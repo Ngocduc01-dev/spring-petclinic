@@ -1,45 +1,50 @@
-# Hướng dẫn Demo trên lớp (≤ 5 phút) — Live Grafana + Prometheus + API Docs
+# Hướng dẫn Demo trên lớp (≤ 5 phút) — 5 bài chính thức với k6 & Vegeta trên Grafana
 
-Tài liệu này hướng dẫn bật bộ công cụ live dashboard thật (`Prometheus + Grafana + k6`) khi demo trên lớp, đồng thời đối chiếu với API Docs và số liệu đã đo.
-
----
-
-## 1. Kiến trúc công cụ khi demo (`--profile demo`)
-
-- **Khi đo chính thức (`run_op1.sh`):** Không bật Prometheus/Grafana để tránh giành CPU với PetClinic trên máy `4 CPU / 8 GB RAM`.
-- **Khi demo trước lớp (`demo_live.ps1` / `demo_live.sh`):** Bật cặp **Prometheus 2.55.1 + Grafana 11.3.1** (đã cài sẵn dashboard `petclinic-k6-live.json`), đẩy metric từ `k6 1.5.0` sang theo từng giây qua `-o experimental-prometheus-rw`.
-- Ngoài ra vẫn mở song song:
-  - **Grafana Dashboard 1 (NFR Proof — mặc định):** `http://localhost:3000/d/petclinic-k6-live` *(VUs, 120s measure, req/s, p95 vs 800ms, T1/T2/T3)*
-  - **Grafana Dashboard 2 (HTTP Latency & Request Breakdown):** `http://localhost:3000/d/petclinic-http-latency` *(Avg/p50/p95/p99/Max, Timing Phases TTFB/Sending/Receiving, `GET` vs `POST`, `200` vs `302`, bảng chi tiết từng endpoint, Network I/O)*
-  - **k6 Web Dashboard:** `http://localhost:5665` *(hiển thị khi k6 đang chạy)*
-  - **API Docs (`18` endpoints + schemas + seed data):** `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html`
+Bộ demo đã chuẩn bị sẵn **5 script `k6`** (`nfr/tools/demo/k6/`) và **5 script `Vegeta`** (`nfr/tools/demo/vegeta/`) tương ứng đủ 5 bài đo chính thức, cấu hình sẵn tham số chuẩn và đẩy số liệu **thời gian thực** lên **Grafana**. Khi trình bày, bạn chỉ cần chạy 1 lệnh và mở trình duyệt xem các chỉ số chạy trực tiếp trên dashboard.
 
 ---
 
-## 2. Chạy demo trực tiếp (~1,5 đến 3 phút)
+## 1. Bảng 10 script đã dựng sẵn (5 `k6` + 5 `Vegeta`)
 
-Mở **PowerShell** tại `E:\Code\spring-petclinic\nfr` (đảm bảo Docker Desktop đang chạy):
+| Mã bài (`-Test`) | Nội dung | Script `k6` (`tools/demo/k6/`) | Script `Vegeta` (`tools/demo/vegeta/`) | Tham số chuẩn dựng sẵn |
+| :--- | :--- | :--- | :--- | :--- |
+| `01_baseline` | Đo nền 1 người dùng | `01_baseline.js` | `01_baseline.mjs` | `1 VU` (`constant-vus`) / `1 worker` `10 req/s`, `60s` nóng + `120s` đo |
+| `02_bench_20` | Kiểm thử chuẩn (`20 req/s`) | `02_bench_20.js` | `02_bench_20.mjs` | `OP-1`, `20 req/s`, `60s` nóng + `300s` đo |
+| `03_nfr01_55` | `NFR-PERF-01` Tải thường | `03_nfr01_55.js` | `03_nfr01_55.mjs` | `OP-1`, `55 req/s`, `60s` nóng + `300s` đo |
+| `04_nfr01_110` | `NFR-PERF-01` Tải đỉnh | `04_nfr01_110.js` | `04_nfr01_110.mjs` | `OP-1`, `110 req/s`, `60s` nóng + `300s` đo |
+| `05_nfr02_step` | `NFR-PERF-02` Bậc thang | `05_nfr02_step.js` | `05_nfr02_step.mjs` | `OP-1`, `60 → 240 req/s` (19 bậc × `60s`) |
 
-### Kịch bản A: Demo đúng bài Đo nền (`1 VU`, `60s` làm nóng + `120s` đo = 3 phút)
+---
+
+## 2. Quy trình chạy demo tại `E:\Code\spring-petclinic\nfr` (PowerShell)
+
+### Bước 1: Bật sẵn hệ thống & mở Dashboard trước khi thuyết trình
 ```powershell
-.\tools\demo_live.ps1 baseline
+.\tools\run_demo.ps1 -UpOnly
 ```
-Mở trình duyệt **`http://localhost:3000`** để giảng viên xem trực tiếp trên **Grafana**:
-- **Số người dùng ảo (`VUs`):** giữ đúng mức **`1`** xuyên suốt.
-- **Thời gian pha đo:** hiển thị đúng **`120 s`** (tách rõ sau `60 s` làm nóng trên biểu đồ tốc độ theo pha).
-- **Tốc độ gửi:** khoảng **`9,75 req/s`** (`1.170` requests trong `120 s`).
-- **Độ trễ `p95` & tỷ lệ đạt:** `p95` chỉ vài `ms` (`< 800 ms`), `100%` check đạt (`0%` lỗi).
+Mở sẵn các tab trình duyệt (không cần đăng nhập):
+- **Dashboard 1 (`k6` — đúng thông số NFR `1 VU / 120s / T1-T2-T3`):** `http://localhost:3000/d/petclinic-k6-live`
+- **Dashboard 2 (`k6` — Latency chuẩn APM `Avg/p50/p95/p99/Max`, chia theo `GET/POST` & endpoint):** `http://localhost:3000/d/petclinic-http-latency`
+- **Dashboard 3 (`Vegeta` — RPS, Latency `p50/p95/p99`, `T1/T2/T3`, từng endpoint):** `http://localhost:3000/d/petclinic-vegeta-live`
+- **API Docs (18 endpoints):** mở file `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html`
 
-### Kịch bản B: Demo nhanh `OP-1` ở tải đỉnh `110 req/s` (`15s` làm nóng + `60s` đo = 75 giây)
-```powershell
-.\tools\demo_live.ps1 op1
-```
-Trên **Grafana** (`http://localhost:3000`) sẽ thấy:
-- `k6` giữ tốc độ **`110 req/s`** bằng mô hình mở.
-- Biểu đồ `p95` tách rõ 3 nhóm `T1 (GET trang)`, `T2 (GET /owners tìm)`, `T3 (POST lưu)` đều nằm dưới vạch đỏ `800 ms`.
-- Bảng dưới cùng liệt kê `p95` và số request của từng endpoint.
+### Bước 2: Chọn 1 vài bài để chạy live và chỉ xem trên Grafana
+- **Chạy với đúng thông số chuẩn** (ví dụ Đo nền đúng `1 VU`, `60s + 120s` = 3 phút):
+  ```powershell
+  .\tools\run_demo.ps1 -Tool k6 -Test 01_baseline
+  ```
+- **Hoặc bật cờ `-Quick` để rút ngắn thời gian khi demo các bài `300s` / bậc thang trên lớp (~1–2 phút):**
+  ```powershell
+  # Demo tải đỉnh 110 req/s bằng k6 (15s nóng + 60s đo)
+  .\tools\run_demo.ps1 -Tool k6 -Test 04_nfr01_110 -Quick
 
-*(Nếu chạy bằng Git Bash trên Windows: dùng `E:\GIT\Git\bin\bash.exe tools/demo_live.sh baseline` hoặc `op1`.)*
+  # Demo đối chứng tải đỉnh 110 req/s bằng Vegeta (15s nóng + 60s đo)
+  .\tools\run_demo.ps1 -Tool vegeta -Test 04_nfr01_110 -Quick
+
+  # Demo bài bậc thang 60 -> 160 req/s bằng k6 thấy rõ điểm gãy CPU ở 150 req/s (~2 phút)
+  .\tools\run_demo.ps1 -Tool k6 -Test 05_nfr02_step -Quick
+  ```
+  *(Bạn cũng có thể chạy trực tiếp từng script Vegeta bất kỳ bằng `node .\tools\demo\vegeta\04_nfr01_110.mjs` nếu muốn chạy đúng thời lượng chuẩn `60s + 300s`.)*
 
 ---
 

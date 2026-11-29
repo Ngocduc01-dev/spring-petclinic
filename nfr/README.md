@@ -8,10 +8,10 @@ Phần làm tuần 13 của nhóm. Cách làm giống bài unit test Ceres: côn
 nfr/
   spec/NFR-PERF.md        2 yêu cầu NFR-PERF-01, NFR-PERF-02 (v1.3, Planguage)
   docs/                   nghiên cứu, báo cáo cuối (BAO_CAO_TUAN_13.md) & API docs (endpoints.html, swagger.html, openapi.json)
-  monitoring/             cấu hình Prometheus + 2 Grafana dashboard (petclinic-k6-live.json, petclinic-http-latency.json) cho demo
-  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Prometheus (:9090) & Grafana (:3000)
+  monitoring/             cấu hình Prometheus + Pushgateway + 3 Grafana dashboard (k6-live, http-latency, vegeta-live)
+  docker-compose.yml      PetClinic 1 vCPU / 1 GiB, k6 & Vegeta 1 vCPU / 512 MiB; profile "demo" thêm Pushgateway (:9091), Prometheus (:9090) & Grafana (:3000)
   docker/                 Dockerfile build PetClinic & Vegeta 12.13.0
-  tools/                  script đo nền, đo bậc thang, quét ngữ cảnh (context.mjs), OP-1 (op1.js, run_op1.sh), Vegeta, chấm (grade.mjs), demo_live.ps1 / .sh
+  tools/                  script đo nền, OP-1, Vegeta, chấm và bộ demo tools/demo/{k6,vegeta}/ + run_demo.ps1
   context/                ngữ cảnh trích từ mã nguồn & /actuator/mappings
   operations/             17 file mô tả chi tiết từng endpoint
   prompts/                prompt chung (Phase 4)
@@ -30,12 +30,14 @@ nfr/
 - **Đối chứng `Vegeta 12.13.0` (`20 / 55 / 110 req/s`):** `9/9` lượt `0` lỗi, chênh `p95` so với `k6 1.5.0` dưới `1 ms` (`-0,36` đến `+0,73 ms`).
 - **Kiểm tự động kịch bản LLM sinh (Phase 4, `runs/llm/check.md`):** `3/3` lần chạy đạt kiểm tĩnh.
 
-## Demo trực tiếp (`Prometheus + Grafana` + `API Docs`)
+## Demo trực tiếp (`Prometheus + Pushgateway + Grafana` + `API Docs`)
 
-1. Chạy từ PowerShell tại thư mục `nfr/`:
-   - Đo nền đúng `1 VU`, `60 s` làm nóng + `120 s` đo: `.\tools\demo_live.ps1 baseline`
-   - Demo nhanh tải đỉnh `OP-1` (`110 req/s`, `60 s`): `.\tools\demo_live.ps1 op1`
-2. Mở **`http://localhost:3000`** để chuyển giữa 2 Grafana Live Dashboard:
-   - `petclinic-k6-live`: chứng minh cấu hình NFR (`1 VU`, `120 s`, `req/s`, `p95`, `T1/T2/T3`).
-   - `petclinic-http-latency`: theo dõi latency chuẩn APM (`Avg/p50/p95/p99/Max`, timing phases, chia theo `GET`/`POST`, `200`/`302` và từng endpoint).
-3. Mở `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` để trình bày danh sách API & schema. Chi tiết xem [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).
+1. Bật sẵn stack demo và 3 Grafana dashboard: `.\tools\run_demo.ps1 -UpOnly`
+2. Chạy bất kỳ bài nào trong **5 script k6 + 5 script Vegeta** (`01_baseline`, `02_bench_20`, `03_nfr01_55`, `04_nfr01_110`, `05_nfr02_step`):
+   - Đúng thông số chuẩn: `.\tools\run_demo.ps1 -Tool k6 -Test 01_baseline`
+   - Demo nhanh trên lớp (`-Quick`): `.\tools\run_demo.ps1 -Tool k6 -Test 04_nfr01_110 -Quick` hoặc `-Tool vegeta`
+3. Xem trực tiếp trên Grafana (`http://localhost:3000`):
+   - `petclinic-k6-live`: chứng minh `VUs`, thời lượng đo `120 s`, `req/s`, `p95` vs `800 ms`, `T1/T2/T3`.
+   - `petclinic-http-latency`: latency chuẩn APM (`Avg/p50/p95/p99/Max`, timing phases, `GET/POST`, `200/302`, từng endpoint).
+   - `petclinic-vegeta-live`: đối chứng Vegeta theo thời gian thực (`RPS`, `p50/p95/p99`, `T1/T2/T3`, từng endpoint).
+4. Mở `nfr/docs/endpoints.html` hoặc `nfr/docs/swagger.html` để trình bày danh sách API & schema. Chi tiết xem [HUONG_DAN_DEMO.md](HUONG_DAN_DEMO.md).

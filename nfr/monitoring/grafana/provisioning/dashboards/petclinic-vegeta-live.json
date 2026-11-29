@@ -1,0 +1,149 @@
+{
+  "uid": "petclinic-vegeta-live",
+  "title": "Spring PetClinic - Vegeta Live Demo (Pushgateway + Prometheus)",
+  "tags": ["petclinic", "vegeta", "nfr"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "2s",
+  "time": { "from": "now-15m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Workers",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "max(vegeta_active_workers{stage!=\"warm\"}) or max(vegeta_active_workers)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "decimals": 0 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tốc độ gửi (req/s)",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "max(vegeta_current_rps{stage!=\"warm\"}) or max(vegeta_current_rps)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "reqps", "decimals": 2 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area" }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Thời gian pha đo (s)",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum(max_over_time(vegeta_elapsed_seconds{stage!=\"warm\"}[$__range]))", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "s", "decimals": 1 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Tổng Request",
+      "gridPos": { "x": 12, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "sum(max_over_time(vegeta_requests_total{stage!=\"warm\"}[$__range]))", "refId": "A" }],
+      "fieldConfig": { "defaults": { "decimals": 0 } },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value" }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Latency p95 (ms)",
+      "gridPos": { "x": 16, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "max(vegeta_latency_p95_ms{stage!=\"warm\"}) or max(vegeta_latency_p95_ms)", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 2,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 100 }, { "color": "red", "value": 800 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area" }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Tỷ lệ lỗi (%)",
+      "gridPos": { "x": 20, "y": 0, "w": 4, "h": 4 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [{ "expr": "max(vegeta_error_rate{stage!=\"warm\"}) * 100", "refId": "A" }],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 0.1 }] }
+        }
+      },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Vegeta RPS: Target vs Thực tế theo pha",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "vegeta_target_rps", "legendFormat": "Target ({{stage}})", "refId": "A" },
+        { "expr": "vegeta_current_rps", "legendFormat": "Thực tế ({{stage}})", "refId": "B" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "reqps", "min": 0, "custom": { "lineWidth": 2 } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Vegeta Latency Avg / p50 / p95 / p99 (ms) - Ngưỡng Fail 800 ms",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "max(vegeta_latency_avg_ms{stage!=\"warm\"})", "legendFormat": "Avg", "refId": "A" },
+        { "expr": "max(vegeta_latency_p50_ms{stage!=\"warm\"})", "legendFormat": "p50", "refId": "B" },
+        { "expr": "max(vegeta_latency_p95_ms{stage!=\"warm\"})", "legendFormat": "p95", "refId": "C" },
+        { "expr": "max(vegeta_latency_p99_ms{stage!=\"warm\"})", "legendFormat": "p99", "refId": "D" }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "min": 0,
+          "custom": { "lineWidth": 2, "thresholdsStyle": { "mode": "line" } },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 800 }] }
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Vegeta p95 tách nhóm T1 (GET trang) / T2 (GET /owners) / T3 (POST lưu)",
+      "gridPos": { "x": 0, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "max by (type) (vegeta_type_p95_ms{stage!=\"warm\"})", "legendFormat": "{{type}}", "refId": "A" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "min": 0, "custom": { "lineWidth": 2 } } }
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Vegeta chi tiết từng Endpoint (pha đo)",
+      "gridPos": { "x": 12, "y": 11, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "targets": [
+        { "expr": "sum by (method, name) (max_over_time(vegeta_endpoint_requests_total{stage!=\"warm\"}[$__range]))", "format": "table", "instant": true, "refId": "A" },
+        { "expr": "max by (method, name) (last_over_time(vegeta_endpoint_p95_ms{stage!=\"warm\"}[$__range]))", "format": "table", "instant": true, "refId": "B" }
+      ],
+      "transformations": [
+        { "id": "seriesToColumns", "options": { "byField": "name" } },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": { "Time 1": true, "Time 2": true, "method 2": true },
+            "renameByName": { "method 1": "Method", "name": "Endpoint", "Value #A": "Requests", "Value #B": "p95 (ms)" }
+          }
+        }
+      ]
+    }
+  ]
+}

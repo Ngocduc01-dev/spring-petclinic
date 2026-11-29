@@ -1,6 +1,6 @@
 # Cấu hình chung của nhóm:
-# - Chạy đo chính thức: PetClinic 1 vCPU / 1 GiB, k6 / Vegeta 1 vCPU / 512 MiB (không bật Prometheus/Grafana để tránh giành CPU).
-# - Chạy demo trực quan (--profile demo): bật thêm Prometheus + Grafana tại http://localhost:3000.
+# - Chạy đo chính thức: PetClinic 1 vCPU / 1 GiB, k6 / Vegeta 1 vCPU / 512 MiB.
+# - Chạy demo trực quan (--profile demo): bật thêm Prometheus (:9090), Pushgateway (:9091), Grafana (:3000).
 services:
   petclinic:
     build:
@@ -33,7 +33,6 @@ services:
       petclinic:
         condition: service_healthy
 
-  # công cụ đối chứng, cùng giới hạn với k6
   vegeta:
     build:
       context: .
@@ -48,6 +47,12 @@ services:
       petclinic:
         condition: service_healthy
 
+  pushgateway:
+    image: prom/pushgateway:v1.9.0
+    container_name: nfr-pushgateway
+    profiles: ["demo"]
+    ports: ["9091:9091"]
+
   prometheus:
     image: prom/prometheus:v2.55.1
     container_name: nfr-prometheus
@@ -59,6 +64,8 @@ services:
       - --storage.tsdb.retention.time=2d
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - pushgateway
 
   grafana:
     image: grafana/grafana-oss:11.3.1
